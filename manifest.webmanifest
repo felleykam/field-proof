@@ -1,0 +1,15 @@
+{
+  "name": "Field Proof",
+  "short_name": "Field Proof",
+  "description": "Free, offline photo proof for the trades: stamped photos, job checklists, reports and fingerprints.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14161a",
+  "theme_color": "#14161a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
