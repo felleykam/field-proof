@@ -97,6 +97,10 @@ if (mode === "icons") {
   ok(await ev(`const t=document.querySelector(".facts").textContent; return /Taken/.test(t) && /40\\.29691/.test(t) && /Master bath/.test(t) && /Sam Tester/.test(t)`), "camera photo has time, GPS, note and name");
   ok(await ev(`const t=document.querySelector("#toast").getBoundingClientRect(), b=document.querySelector('[data-a="psend"]').getBoundingClientRect(); return t.bottom<=b.top || t.top>=b.bottom;`), "the saved message never covers the Send button");
   await shot("photo-camera");
+  await ev(`document.querySelector('[data-nav][aria-label="Newer photo"]').click(); await new Promise(r=>setTimeout(r,700)); document.querySelector('[data-nav][aria-label="Older photo"]').click(); await new Promise(r=>setTimeout(r,700)); return 1;`);
+  await tap("#back"); await sleep(600);
+  ok(await ev(`return location.hash.startsWith("#job-")`), "after flipping photos, one tap on the back arrow returns to the job");
+  await ev(`document.querySelectorAll(".grid .th")[1].click(); await new Promise(r=>setTimeout(r,900)); return 1;`);
   // the stamp text written into the record
   ok(await ev(`const r=indexedDB.open(localStorage.getItem("fp-db")||"field-proof"); const d=await new Promise(o=>r.onsuccess=()=>o(r.result)); const q=d.transaction("photos").objectStore("photos").getAll(); const a=await new Promise(o=>q.onsuccess=()=>o(q.result)); d.close();
     const c=a.find(p=>p.rec.src==="camera"); return c && c.rec.lines.some(l=>/Smith remodel/.test(l)) && c.rec.lines.some(l=>/456 Example Ave/.test(l)) && c.rec.lines.some(l=>/Master bath/.test(l)) && !c.rec.lines.some(l=>/Photo #/.test(l));`), "stamp prints job, address and note (no photo number by default)");
@@ -125,6 +129,7 @@ if (mode === "icons") {
   ok(await ev(`return document.querySelector('[data-jf="addr"]').value==="789 New St" && !!document.querySelector(".upd")`), "job info edit survives leaving the page");
   await tap('[data-a="restamp"]'); await waitFor(`!document.querySelector("#busy").textContent && !document.querySelector(".upd")`, 20000); await sleep(400);
   const after0 = await ev(recs);
+  ok(after0 && after0.every(r => r.lines.some(l => /^Job info corrected /.test(l)) && r.fixed), "a fixed photo says 'Job info corrected <date>' on its stamp");
   ok(after0 && after0.length === 2 && after0.every(r => r.lines.some(l => /789 New St/.test(l)) && r.lines.some(l => /upstairs/.test(l)) && !r.lines.some(l => /456 Example/.test(l))), "both photos re-stamped with the new name and address");
   ok(after0 && after0.every(r => { const o = before0.find(x => x.seq === r.seq); return o && o.at === r.at && JSON.stringify(o.gps) === JSON.stringify(r.gps) && r.was && r.was.includes(o.img) && r.img !== o.img && r.w === o.w; }), "time and GPS unchanged, old fingerprint kept");
   ok(await ev(`const r=indexedDB.open(localStorage.getItem("fp-db")||"field-proof"); const d=await new Promise(o=>r.onsuccess=()=>o(r.result)); const q=d.transaction("log").objectStore("log").getAll(); const a=await new Promise(o=>q.onsuccess=()=>o(q.result)); d.close(); return a.filter(e=>e.kind==="restamp").length===2;`), "each update is written in the log");
@@ -138,7 +143,7 @@ if (mode === "icons") {
     location.hash=window.__jh; await new Promise(r=>setTimeout(r,600)); document.querySelector(".jobinfo").open=true; const a=document.querySelector('[data-jf="addr"]'); a.value="790 New St"; a.dispatchEvent(new Event("input",{bubbles:true})); await new Promise(r=>setTimeout(r,400)); return 1;`);
   await tap('[data-a="restamp"]'); await waitFor(`!document.querySelector("#busy").textContent && !document.querySelector(".upd")`, 20000); await sleep(400);
   const after1 = await ev(recs);
-  ok(after1 && after1.every(r => { const o = after0.find(x => x.seq === r.seq); return o && r.h === o.h && r.lines.some(l => /790 New St/.test(l)); }), "updating twice doesn't stack stamps (same height)");
+  ok(after1 && after1.every(r => { const o = after0.find(x => x.seq === r.seq); return o && r.h === o.h && r.lines.some(l => /790 New St/.test(l)) && r.lines.filter(l => /Job info corrected/.test(l)).length === 1; }), "updating twice doesn't stack stamps or 'corrected' lines (same height)");
   ok(after1 && after1.every(r => { const o = before0.find(x => x.seq === r.seq); return o && r.lines[0] === o.lines[0] && !r.lines.some(l => /Permit 99/.test(l)); }), "Fix it changes only the job lines: time wording and other lines stay as taken");
   await ev(`location.hash="settings"; await new Promise(r=>setTimeout(r,500)); const c=document.querySelector('[data-set="stamp.h24"]'); c.checked=false; c.dispatchEvent(new Event("change",{bubbles:true}));
     const u=document.querySelector('[data-set="stamp.custom"]'); u.value=""; u.dispatchEvent(new Event("input",{bubbles:true})); await new Promise(r=>setTimeout(r,300)); location.hash=window.__jh; await new Promise(r=>setTimeout(r,600)); return 1;`);
@@ -198,7 +203,33 @@ if (mode === "icons") {
   const n0 = await ev(cnt);
   await ev(`const f=new File([new TextEncoder().encode("not a photo")],"fake.jpg",{type:"image/jpeg"}); const dt=new DataTransfer(); dt.items.add(f); document.querySelector('[data-a="gal"]').click(); const i=document.querySelector("#gal"); i.files=dt.files; i.dispatchEvent(new Event("change",{bubbles:true})); await new Promise(r=>setTimeout(r,1500)); return 1;`);
   ok(await ev(cnt) === n0 && await ev(`return /isn't a picture/.test(document.querySelector("#toast").textContent)`), "a text file pretending to be a photo is refused, not saved as a blank");
+  const jh2 = await ev(`return location.hash`);
+  await ev(`location.hash="settings"; await new Promise(r=>setTimeout(r,500)); const i=document.querySelector('[data-set="me.name"]'); i.value=""; i.dispatchEvent(new Event("input",{bubbles:true})); await new Promise(r=>setTimeout(r,300)); return 1;`);
+  await ev(`location.hash=${JSON.stringify(jh2)}; await new Promise(r=>setTimeout(r,600)); return 1;`);
+  ok(await ev(`return !!document.querySelector('[data-a="addname"]')`), "a job shows 'Add your name' while the name is empty");
   await tap('[data-a="gal"]'); await feed("#gal", 0, 300, 12000); await waitFor(`document.querySelectorAll(".grid .th").length===1`);
+  await tap('[data-a="addname"]'); await sleep(500);
+  ok(await ev(`return location.hash==="#settings" && document.querySelector('[data-sec="me"]').open && document.activeElement===document.querySelector('[data-set="me.name"]')`), "'Add your name' opens right on the name box");
+  await ev(`const i=document.querySelector('[data-set="me.name"]'); i.value="Sam Tester"; i.dispatchEvent(new Event("input",{bubbles:true})); await new Promise(r=>setTimeout(r,300)); return 1;`);
+  await tap('[data-a="medone"]'); await sleep(600);
+  ok(await ev(`return location.hash===${JSON.stringify(jh2)} && /name isn't on these photos/.test(document.querySelector(".upd").textContent)`), "Done goes back; the job offers to put the name on the earlier photo");
+  await tap('[data-a="restamp"]'); await waitFor(`!document.querySelector("#busy").textContent && !document.querySelector(".upd")`, 20000);
+  ok(await ev(`const r=indexedDB.open(localStorage.getItem("fp-db")||"field-proof"); const d=await new Promise(o=>r.onsuccess=()=>o(r.result)); const q=d.transaction("photos").objectStore("photos").getAll(); const a=await new Promise(o=>q.onsuccess=()=>o(q.result)); d.close();
+    const p=a.find(x=>!x.trash && x.rec.w>=640); return p && p.rec.tech.name==="Sam Tester" && p.rec.lines.some(l=>/By Sam Tester/.test(l)) && p.rec.lines.some(l=>/Job info corrected/.test(l));`), "Fix it puts a name added later onto the earlier photo");
+  // undo a delete
+  await ev(`document.querySelector(".grid .th").click(); await new Promise(r=>setTimeout(r,900)); return 1;`); await tap('[data-a="ptrash"]'); await dlgFill({}, "Delete"); await sleep(600);
+  ok(await ev(`return document.querySelector("#undo").classList.contains("on") && document.querySelectorAll(".grid .th").length===0`), "deleting a photo shows an Undo button");
+  await ev(`document.querySelector("#undoBtn").click(); await new Promise(r=>setTimeout(r,800)); return 1;`);
+  ok(await ev(`return document.querySelectorAll(".grid .th").length===1`), "Undo puts the photo back");
+  await ev(`document.querySelector(".grid .th").click(); await new Promise(r=>setTimeout(r,900)); return 1;`); await tap('[data-a="ptrash"]'); await dlgFill({}, "Delete"); await sleep(500);
+  await ev(`location.hash="settings"; await new Promise(r=>setTimeout(r,500)); return 1;`);
+  ok(await ev(`return !document.querySelector("#undo").classList.contains("on")`), "the Undo bar goes away once you move to another page");
+  await ev(`history.back(); await new Promise(r=>setTimeout(r,600)); location.hash="trash"; await new Promise(r=>setTimeout(r,500)); document.querySelector("[data-tres]").click(); await new Promise(r=>setTimeout(r,600)); history.back(); await new Promise(r=>setTimeout(r,600)); return 1;`);
+  await ev(`location.hash=${JSON.stringify("__JH2__")}; await new Promise(r=>setTimeout(r,600)); return 1;`.replace("__JH2__", jh2));
+  // a new job box prints right away
+  await ev(`location.hash="settings"; await new Promise(r=>setTimeout(r,500)); return 1;`); await tap('[data-a="fadd"]'); await dlgFill({ v: "Lot #" }); await sleep(500);
+  ok(await ev(`const L=[...document.querySelectorAll(".lines li label")].find(l=>/Lot #/.test(l.textContent)); return !!L && L.querySelector("input").checked`), "a new job box (Lot #) is ticked to print right away");
+  await ev(`location.hash=${JSON.stringify(jh2)}; await new Promise(r=>setTimeout(r,600)); return 1;`);
   ok(await ev(`const r=indexedDB.open(localStorage.getItem("fp-db")||"field-proof"); const d=await new Promise(o=>r.onsuccess=()=>o(r.result)); const q=d.transaction("photos").objectStore("photos").getAll(); const a=await new Promise(o=>q.onsuccess=()=>o(q.result)); d.close(); return a.some(p=>!p.trash && p.rec.w>=640);`), "a very narrow photo still gets a readable stamp (640 px wide or more)");
   // a photo whose job vanished shows up in Loose photos after a reload
   await ev(`const r=indexedDB.open(localStorage.getItem("fp-db")||"field-proof"); const d=await new Promise(o=>r.onsuccess=()=>o(r.result)); const t=d.transaction("kv","readwrite"); t.objectStore("kv").put([], "jobs"); await new Promise(o=>t.oncomplete=o); d.close(); return 1;`);
@@ -213,6 +244,11 @@ if (mode === "icons") {
   ok(await ev(`return document.documentElement.scrollWidth<=360`), "no sideways scroll at 360px on a job");
   ok(await ev(`return [...document.querySelectorAll("#dock .btn")].every(b=>b.getBoundingClientRect().height>=60)`), "Take photo buttons are at least 60px tall (glove-size)");
   await shot("job-360");
+  // Erase everything: two "are you sure?" boxes in a row, and it really erases
+  await ev(`location.hash="settings"; await new Promise(r=>setTimeout(r,500)); return 1;`); await tap('[data-a="wipe"]'); await dlgFill({}, "Erase all"); await sleep(500);
+  ok(await ev(`return document.querySelector("#dlg").open && /Are you sure/.test(document.querySelector("#dlg").textContent)`), "the second 'are you sure?' box stays open");
+  await dlgFill({}, "Yes, erase"); await sleep(2500);
+  ok(await ev(`return __fp.st.n===0 && __fp.st.jobs.length===0 && /erased/.test(document.querySelector("#toast").textContent)`), "Erase everything really erases, and says so");
   console.log("page errors:", errors.length);
 }
 ws.close(); bws.close(); br.kill(); srv.close(); await sleep(800); try { rmSync(prof, { recursive: true, force: true }); } catch { }

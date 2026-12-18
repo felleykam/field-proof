@@ -92,6 +92,8 @@ label.ck{display:flex;gap:12px;align-items:center;min-height:46px;cursor:pointer
 .jobinfo[open] .chg{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .upd{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);border:2px dashed var(--acc)}
 .upd .btn{min-height:58px;font-size:1.05em}
+.note.tip{display:flex;gap:8px;align-items:flex-start}.note.tip>span{flex:1}.note.tip .x{width:44px;height:44px;border-color:transparent;color:inherit}
+.shr{display:inline-flex;vertical-align:middle;background:#fff;color:#0a64d8;border-radius:6px;padding:2px}.shr svg{width:20px;height:20px}
 .note{background:var(--card);border-left:6px solid var(--acc);padding:10px 12px;border-radius:8px;margin:10px 0}
 .note.warn{background:#b3261e;color:#fff;border-left-color:#ffd27a}.note.warn .btn{color:#111;background:#fff;border-color:#fff}
 :root[data-theme=hivis] .note{border-left-color:#000}
@@ -99,6 +101,8 @@ label.ck{display:flex;gap:12px;align-items:center;min-height:46px;cursor:pointer
 .empty{text-align:center;color:var(--sub);padding:28px 10px}
 #toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));text-align:center;z-index:60;background:var(--dusk);color:#fff;padding:12px 16px;border-radius:12px;max-width:min(92vw,520px);box-shadow:0 6px 24px rgba(0,0,0,.35);display:none}
 #toast.on{display:block}
+#undo{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:61;display:none;align-items:center;gap:10px;background:var(--dusk);color:#fff;padding:10px 10px 10px 16px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:520px;margin:0 auto}
+#undo.on{display:flex}#undo span{flex:1;font-weight:650}#undo .btn{background:#fff;color:#1b0f12;border-color:#fff;min-height:50px}
 #busy{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:none;place-items:center;color:#fff;font-weight:700;font-size:18px;text-align:center;padding:20px}
 #busy.on{display:grid}
 dialog{border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:18px;width:min(94vw,520px);max-height:88vh;overflow:auto}
@@ -115,6 +119,7 @@ dialog h2{margin-top:0}
 <input type="file" id="gal" accept="image/*" multiple hidden>
 <input type="file" id="pick" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="undo" role="status" aria-live="polite"></div>
 <div id="busy" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
 <script>
@@ -124,7 +129,7 @@ dialog h2{margin-top:0}
    Everything is stored on this phone (IndexedDB). Nothing is sent anywhere unless the person shares or saves a file.
    Each photo gets a frozen record (time, place, job, who) and two SHA-256 fingerprints (the stamped photo and the record).
    Every photo, update, delete and restore is written to a chained log, kept in backups. */
-const APP = "Proofin Cam", VER = "2.0.0", BUILD = "fp-2026-12-17c";
+const APP = "Proofin Cam", VER = "2.0.0", BUILD = "fp-2026-12-17d";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -227,7 +232,7 @@ const DEF = {
   app: {title: "Proofin Cam"},
   me: {name: "", company: "", phone: "", lic: ""},
   stamp: {pos: "below", size: "m", look: "sunset", colors: {bg: "#2a1a2e", fg: "#ffffff", sub: "#e8cfc0", acc: "#f26a21"}, opacity: 0.85, font: "system",
-    date: "long", h24: false, secs: false, tz: false, labels: true, custom: "", logo: null, logoSide: "right",
+    date: "long", h24: false, secs: false, tz: true, labels: true, custom: "", logo: null, logoSide: "right",
     lines: [{k: "time", on: 1}, {k: "job", on: 1}, {k: "f:addr", on: 1}, {k: "note", on: 1}, {k: "gps", on: 1}, {k: "tech", on: 1},
       {k: "company", on: 0}, {k: "phone", on: 0}, {k: "lic", on: 0}, {k: "custom", on: 0}, {k: "seq", on: 0}]},
   photo: {max: 2400, q: 0.88, gps: true, units: "ft", keepOrig: false, clearNote: true},
@@ -297,6 +302,11 @@ async function addLog(kind, data, ops = []){
 
 /* ---------------- small UI helpers ---------------- */
 let toastT = 0;
+let undoT = 0;
+const hideUndo = () => { const u = $("#undo"); u.classList.remove("on"); u.innerHTML = ""; clearTimeout(undoT); };
+function undoBar(msg, fn){ const u = $("#undo"); u.innerHTML = `<span>${esc(msg)}</span><button class="btn" type="button" id="undoBtn">Undo</button>`; u.classList.add("on"); clearTimeout(undoT);
+  const hide = hideUndo; UI.keepUndo = true; undoT = setTimeout(hide, 10000);
+  $("#undoBtn").onclick = async () => { clearTimeout(undoT); hide(); await fn(); }; }
 function toast(msg, ms = 2600){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms); }
 const busy = (msg, skip) => { const b = $("#busy"); b.innerHTML = msg ? `<div>${esc(msg)}${skip ? '<br><button class="btn" type="button" id="skipgps" style="margin-top:16px;min-width:180px">Skip location</button>' : ""}</div>` : ""; b.classList.toggle("on", !!msg); };
 /* dialogs built into the page (no browser pop-ups) */
@@ -304,10 +314,10 @@ function dlg(title, body, buttons){
   return new Promise(ok => { const d = $("#dlg");
     d.setAttribute("aria-labelledby", "dlgT"); d.innerHTML = `<form method="dialog"><h2 id="dlgT">${esc(title)}</h2><div class="dbody">${body || ""}</div><div class="dbtn">${buttons.map((b, i) => `<button class="btn ${b.pri ? "pri" : ""} ${b.bad ? "bad" : ""}" value="${i}" type="submit">${esc(b.t)}</button>`).reverse().join("")}</div></form>`;
     const f = $("form", d); let done = false;
-    const fin = v => { if (done) return; done = true; const vals = {}; $$("[name]", d).forEach(el => { vals[el.name] = el.type === "checkbox" ? el.checked : el.value; }); try { d.close(); } catch(e){ /* already closed */ } ok({b: v, vals}); };
+    const onCancel = () => fin(-1), onClose = () => { if (!d.open) fin(-1); };   /* a late close from the box before must not shut this one */
+    const fin = v => { if (done) return; done = true; d.removeEventListener("cancel", onCancel); d.removeEventListener("close", onClose); const vals = {}; $$("[name]", d).forEach(el => { vals[el.name] = el.type === "checkbox" ? el.checked : el.value; }); try { d.close(); } catch(e){ /* already closed */ } ok({b: v, vals}); };
     f.addEventListener("submit", e => { e.preventDefault(); fin(e.submitter ? +e.submitter.value : buttons.findIndex(b => b.pri)); });
-    d.addEventListener("cancel", () => fin(-1), {once: true});
-    d.addEventListener("close", () => fin(-1), {once: true});
+    d.addEventListener("cancel", onCancel); d.addEventListener("close", onClose);
     if (d.showModal) d.showModal(); else d.setAttribute("open", "");
     const first = $("input,select,textarea", d); if (first) setTimeout(() => first.focus(), 30); });
 }
@@ -366,7 +376,7 @@ const getGeo = () => new Promise(ok => {
   if (!navigator.geolocation){ ok({err: "This browser can't share location"}); return; }
   navigator.geolocation.getCurrentPosition(
     p => ok({lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy), alt: p.coords.altitude == null ? null : Math.round(p.coords.altitude), at: p.timestamp}),
-    e => ok({err: e.code === 1 ? "Location permission is off" : "No GPS fix"}), {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+    e => ok({err: e.code === 1 ? "location permission is off" : "no GPS signal"}), {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
 });
 function warmGeo(){ if (!S.photo.gps || !navigator.permissions) return;
   navigator.permissions.query({name: "geolocation"}).then(s => { if (s.state === "granted") geoP = getGeo(); }).catch(() => {}); }
@@ -382,7 +392,7 @@ function stampLines(P, st = S.stamp){
     else if (k === "job") t = P.job.name || "";
     else if (k.startsWith("f:")){ const f = (P.job.fields || []).find(x => x.id === k.slice(2)); if (f && f.v) t = lab(f.label, f.v); }
     else if (k === "note") t = P.note || "";
-    else if (k === "gps") t = P.gps && P.gps.lat != null ? `GPS ${ll(P.gps)} ±${dist(P.gps.acc)}` : P.src === "camera" && P.gps && P.gps.err ? "GPS: none (" + P.gps.err.toLowerCase() + ")" : "";
+    else if (k === "gps") t = P.gps && P.gps.lat != null ? `GPS ${ll(P.gps)} ±${dist(P.gps.acc)}` : P.src === "camera" && P.gps && P.gps.err ? "GPS: none (" + P.gps.err + ")" : "";
     else if (k === "tech") t = P.tech.name ? "By " + P.tech.name : "";
     else if (k === "company") t = P.tech.company || "";
     else if (k === "phone") t = P.tech.phone || "";
@@ -392,7 +402,7 @@ function stampLines(P, st = S.stamp){
     if (t) out.push({k, t, small: ["tech", "company", "phone", "lic", "seq", "gps"].includes(k), big: k === "time"});
   }
   /* honesty lines: these can't be turned off */
-  const warn = [P.src === "gallery" ? "Picked from the phone · date taken " + (P.taken ? fmtT(P.taken, st) : "unknown") : P.exif === false ? "No date in the photo. Time shown is when it was saved." : "",
+  const warn = [P.src === "gallery" ? "Picked from the phone · date taken " + (P.taken ? fmtT(P.taken, st) : "unknown") : "",
     P.clock ? "Clock check: " + P.clock : ""].filter(Boolean);
   const i = out.length && out[0].k === "time" ? 1 : 0; out.splice(i, 0, ...warn.map(t => ({k: "warn", t, warn: true})));
   return out;
@@ -461,7 +471,7 @@ async function onFiles(files, src){
   if (!files.length || !ctx) return;
   const j = job(ctx.job) || await unsorted();
   let geo = null;
-  const skippable = p => Promise.race([p, new Promise(r => { UI.skip = () => r({err: "Skipped"}); })]).finally(() => { UI.skip = null; });
+  const skippable = p => Promise.race([p, new Promise(r => { UI.skip = () => r({err: "skipped"}); })]).finally(() => { UI.skip = null; });
   if (S.photo.gps && src === "camera"){ busy("Getting location…", true); geo = await skippable(geoP || getGeo()); geoP = null;
     if (geo.at && Date.now() - geo.at > 120000) geo = await skippable(getGeo()); }
   let made = 0;
@@ -475,7 +485,7 @@ async function onFiles(files, src){
     if (ctx.note !== undefined && S.photo.clearNote) UI.next[j.id] = "";
     j.t = Date.now(); saveJobs();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    const g = src === "camera" && S.photo.gps && !(geo && geo.lat != null) ? " (no location)" : "";
+    const g = src === "camera" && S.photo.gps && !(geo && geo.lat != null) ? (geo && /permission/.test(geo.err || "") ? ". Location is blocked: see Settings → Photos" : " (no location)") : "";
     toast((made > 1 ? `Saved ${made} photos` : "Photo saved") + g, 2400);
     render();
   }
@@ -488,14 +498,15 @@ async function addPhoto(file, src, j, ctx, geo, arrived){
   const ex = await exifTime(file), cam = src === "camera" && (!ex || Math.abs(arrived - ex) < 10 * 60e3);
   const orig = await file.arrayBuffer(), tz = (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "";
   const clock = [];
-  if (CLK && arrived < CLK.at - 60e3) clock.push("phone clock changed since the last photo (that one was " + fmtT(CLK.at) + ")");
+  const top = CLK ? Math.max(+CLK.max || 0, CLK.at) : 0;
+  if (CLK && arrived < top - 60e3) clock.push("the phone's clock is behind an earlier photo (" + fmtT(top) + ")");
   if (CLK && CLK.tz && tz && CLK.tz !== tz) clock.push("phone time zone changed since the last photo (" + CLK.tz + " to " + tz + ")");
   const P = {app: APP, v: 1, seq: SEQ + 1, at: cam && ex ? ex : arrived, added: arrived, tz,
     src: cam ? "camera" : "gallery", taken: cam ? null : ex || null, exif: !!ex, fileTime: +file.lastModified || null, clock: clock.join("; ") || undefined,
     job: {id: j.id, name: j.name, fields: S.fields.map(f => ({id: f.id, label: f.label, v: j.vals[f.id] || ""})).filter(f => f.v)},
     note: (ctx.note || "").trim(),
     tech: {name: S.me.name, company: S.me.company, phone: S.me.phone, lic: S.me.lic},
-    gps: src !== "camera" ? {err: "not recorded for photos picked from the phone"} : !S.photo.gps ? {err: "Location is off in settings"} : geo || {err: "No GPS fix"}, orig: await sha(orig), origType: file.type || ""};
+    gps: src !== "camera" ? {err: "not recorded for photos picked from the phone"} : !S.photo.gps ? {err: "location is off in this app's Settings"} : geo || {err: "no GPS signal"}, orig: await sha(orig), origType: file.type || ""};
   let out = null, img = null;
   const url = URL.createObjectURL(file);
   try { img = await loadImg(url); } catch(e){ if (!/hei[cf]/i.test(file.type || "") && !/\.hei[cf]$/i.test(file.name || "")){ URL.revokeObjectURL(url); throw new Error("that file isn't a picture this phone can open"); } P.unstamped = "This phone couldn't open this kind of picture to stamp it (often HEIC on Android), so it was saved exactly as it came."; }
@@ -512,8 +523,8 @@ async function addPhoto(file, src, j, ctx, geo, arrived){
   P.rh = await sha(canon(P));
   const ph = {id: uid(), job: j.id, note: P.note, seq: P.seq, at: P.at, rec: P};
   const e = await makeLog("photo", {seq: P.seq, img: P.img, rh: P.rh, job: j.id});
-  await dbMulti([["blobs", {id: ph.id, data, orig: keep ? orig : null}], ["thumbs", {id: ph.id, t: out.thumb}], ["photos", ph], ["log", e], metaOp(e, P.seq), ["kv", {at: arrived, tz}, "clock"]]);
-  SEQ = P.seq; LOGN = e.n; HEAD = e.h; CLK = {at: arrived, tz}; THUMB.set(ph.id, out.thumb); PH.push(ph);
+  await dbMulti([["blobs", {id: ph.id, data, orig: keep ? orig : null}], ["thumbs", {id: ph.id, t: out.thumb}], ["photos", ph], ["log", e], metaOp(e, P.seq), ["kv", {at: arrived, tz, max: Math.max(arrived, top)}, "clock"]]);
+  SEQ = P.seq; LOGN = e.n; HEAD = e.h; CLK = {at: arrived, tz, max: Math.max(arrived, top)}; THUMB.set(ph.id, out.thumb); PH.push(ph);
   return ph;
 }
 async function unsorted(){
@@ -596,9 +607,10 @@ function fileName(ph, ext = "jpg"){
 const extOf = t => (/png/.test(t) ? "png" : /heic/.test(t) ? "heic" : /heif/.test(t) ? "heif" : /webp/.test(t) ? "webp" : "jpg");
 async function photoFile(ph){ const b = await db.get("blobs", ph.id); if (!b) throw new Error("The picture is missing."); return new File([b.data], fileName(ph, extOf(ph.rec.type)), {type: ph.rec.type || "image/jpeg"}); }
 async function sharePhotos(list){
-  if (!list.length) return; busy("Getting photos ready…");
+  if (!list.length) return; busy(list.length > 1 ? `Getting ${list.length} photos ready to send…` : "Getting the photo ready to send…");
   try { const files = []; for (const p of list) files.push(await photoFile(p)); busy("");
-    if (await shareFiles(files, "Proof photos")) return;
+    const r = await shareFiles(files, "Proof photos");
+    if (r === "sent"){ toast(files.length > 1 ? `Sent ${files.length} photos.` : "Sent."); return; } if (r === "cancelled"){ toast("Not sent."); return; }
     for (const f of files){ download(f, f.name); await sleep(350); } toast(`Saved ${files.length} photo${files.length > 1 ? "s" : ""} to Downloads`);
   } catch(e){ busy(""); toast(e.message); }
 }
@@ -608,7 +620,8 @@ async function sharePhotos(list){
    Only the job part of the stamp changes. The time, place, note and name stay as they were, and the old fingerprint is kept in "was" and in the log. */
 const stampedJob = j => ({id: j.id, name: j.name, fields: S.fields.map(f => ({id: f.id, label: f.label, v: j.vals[f.id] || ""})).filter(f => f.v)});
 const jobKey = J => JSON.stringify([J.name || "", (J.fields || []).map(f => [f.id, f.label, f.v])]);
-const behind = (p, j) => jobKey(p.rec.job || {}) !== jobKey(stampedJob(j));
+const noName = p => !!S.me.name && !(p.rec.tech && p.rec.tech.name);
+const behind = (p, j) => jobKey(p.rec.job || {}) !== jobKey(stampedJob(j)) || noName(p);
 const canRestamp = p => !p.rec.unstamped && Array.isArray(p.rec.lk) && (p.rec.ih > 0 || !!p.rec.kept);
 async function restamp(p, j){
   const b = await db.get("blobs", p.id); if (!b) throw new Error("The picture is missing.");
@@ -617,11 +630,18 @@ async function restamp(p, j){
   let base = img, c = null, orig = b.orig || null;
   if (!b.orig){ c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = Math.min(r0.ih, img.naturalHeight); c.getContext("2d").drawImage(img, 0, 0); base = c; }
   try {
-    const P = Object.assign(clone(r0), {job: stampedJob(j), edited: Date.now(), was: (Array.isArray(r0.was) ? r0.was : []).concat([r0.img]).slice(-20)});
+    const now = Date.now(), addName = noName(p);
+    const P = Object.assign(clone(r0), {job: stampedJob(j), edited: now, fixed: now, was: (Array.isArray(r0.was) ? r0.was : []).concat([r0.img]).slice(-20)});
+    if (addName) P.tech = {name: S.me.name, company: S.me.company, phone: S.me.phone, lic: S.me.lic, added: now};
     delete P.rh;
-    const isJ = k => k === "job" || k.startsWith("f:"), fresh = stampLines(P).filter(l => isJ(l.k)), lines = []; let put = false;
-    for (const o of r0.lk){ if (isJ(o.k)){ if (!put){ lines.push(...fresh); put = true; } } else lines.push(o); }
-    if (!put){ let at = 0; while (at < lines.length && (lines[at].k === "time" || lines[at].k === "warn")) at++; lines.splice(at, 0, ...fresh); }
+    /* lines in today's order; only the job lines (and a name that was missing) are new, every other line keeps its old words */
+    const isJ = k => k === "job" || k.startsWith("f:") || (addName && ["tech", "company", "phone", "lic"].includes(k)), old = r0.lk.filter(o => o.k !== "fix"), lines = [], used = new Set(); let warned = false;
+    for (const l of stampLines(P)){ if (isJ(l.k)) lines.push(l);
+      else if (l.k === "warn"){ if (!warned){ warned = true; old.filter(o => o.k === "warn").forEach(o => { lines.push(o); used.add(o); }); } }
+      else { const o = old.find(x => x.k === l.k && !used.has(x)); if (o){ lines.push(o); used.add(o); } } }
+    if (!warned){ const w = old.filter(o => o.k === "warn"), at = lines.findIndex(l => l.k === "time") + 1; lines.splice(at, 0, ...w); w.forEach(o => used.add(o)); }   /* warnings stay right under the time */
+    for (const o of old) if (!used.has(o) && !isJ(o.k)) lines.push(o);   /* a line turned off since stays as it was */
+    lines.push({k: "fix", t: "Job info corrected " + new Date(now).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}), small: true});
     P.lk = lines.map(l => ({k: l.k, t: l.t, small: !!l.small, big: !!l.big, warn: !!l.warn}));
     const out = await renderStamped(base, lines, b.orig ? S.photo.max : Math.max(base.width, base.height), S.photo.q);
     if (!orig && out.over) orig = await (await toBlob(c, 0.92)).arrayBuffer();   /* a stamp on top of the picture: keep the clean picture so it can be updated again */
@@ -648,7 +668,7 @@ const freeUrls = () => { for (const u of UI.urls.values()) URL.revokeObjectURL(u
 /* ---------------- views: jobs, one job, one photo, settings, recently deleted ---------------- */
 let route = "jobs", rid = "";
 function go(h){ if (location.hash.slice(1) === h) render(); else location.hash = h; }
-window.addEventListener("hashchange", () => { if (jobT){ clearTimeout(jobT); jobT = 0; saveJobs(); } render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { if (UI.keepUndo) UI.keepUndo = false; else hideUndo(); if (jobT){ clearTimeout(jobT); jobT = 0; saveJobs(); } render(); window.scrollTo(0, 0); });
 window.addEventListener("pagehide", () => { if (jobT){ clearTimeout(jobT); jobT = 0; saveJobs(); } });
 function parse(){ const h = location.hash.slice(1), m = /^(job|photo)-(.+)$/.exec(h);
   if (m){ route = m[1]; rid = m[2]; } else { route = ["settings", "trash"].includes(h) ? h : "jobs"; rid = ""; } }
@@ -667,36 +687,37 @@ async function render(){
 }
 const setTitle = t => { $("#ttl").textContent = t; document.title = t === (S.app.title || APP) ? t : t + " · " + (S.app.title || APP); };
 function dock(html){ const d = document.createElement("div"); d.className = "dock"; d.id = "dock"; d.innerHTML = html; document.body.appendChild(d); }
-const firstVal = j => { const f = S.fields.find(x => j.vals[x.id]); return f ? j.vals[f.id] : ""; };
+const firstVal = j => S.fields.filter(x => j.vals[x.id]).slice(0, 2).map((f, i) => !i && f.id === "addr" ? j.vals[f.id] : f.label + " " + j.vals[f.id]).join(" · ");
 
+const hidden = k => +(lsGet("fp-" + k) || 0) > Date.now();
 function viewJobs(){
   if (JOBS.length <= 6) UI.q = "";
   setTitle(S.app.title || APP);
   const since = live().filter(p => p.at > LASTBK).length, nag = since && (!LASTBK ? since >= 10 : Date.now() - LASTBK > 14 * 864e5 || since >= 50);
   app().innerHTML = `${stale ? `<div class="note warn"><b>Proofin Cam is open somewhere else</b> (another tab or window). Close that one, then tap Reload. <button class="btn sm" type="button" data-a="reload">Reload</button></div>` : ""}
 ${memOnly ? `<div class="note warn"><b>This browser won't let Proofin Cam save.</b> Photos last only until this page closes. Open it in Safari or Chrome, not a private tab.</div>` : ""}
-${IOS && !HOME() && !memOnly ? `<div class="note warn"><b>Add this to your home screen first.</b> Tap Share, then Add to Home Screen, and open it from there. Photos kept in a Safari tab can get wiped.</div>` : ""}
-${!S.me.name && !JOBS.length ? `<div class="note"><b>Welcome.</b> Make a job, then take photos. Each photo gets stamped with the date, time and place. Everything stays on this phone. <a href="#settings">Put your name on your photos</a></div>` : ""}
-${nag ? `<div class="note"><b>Time for a backup.</b> ${since} photo${since > 1 ? "s" : ""} ${LASTBK ? "since the last one" : "and no backup yet"}. <button class="btn sm" type="button" data-a="backup">Back up now</button></div>` : ""}
+${IOS && !HOME() && !memOnly && !hidden("tipHome") ? `<div class="note warn tip"><span><b>Keep your photos safe:</b> tap <span class="shr" aria-label="the Share button">${ICON.share}</span> at the bottom of Safari, then <b>Add to Home Screen</b>. Use the new icon from then on.</span><button class="ib x" type="button" data-hide="tipHome" aria-label="Hide this for a week">${ICON.x}</button></div>` : ""}
+${!S.me.name && !JOBS.length ? `<div class="note"><b>Welcome.</b> Make a job, then take photos. Each photo gets stamped with the date, time and place. Everything stays on this phone. <button class="btn sm" type="button" data-a="addname">Put your name on your photos</button></div>` : ""}
+${nag && !hidden("tipBk") ? `<div class="note tip"><span><b>Save a copy:</b> ${since} photo${since > 1 ? "s" : ""} ${LASTBK ? "since your last copy" : "and no copy yet"}. <button class="btn sm" type="button" data-a="backup">Back up now</button></span><button class="ib x" type="button" data-hide="tipBk" aria-label="Hide this for 3 days">${ICON.x}</button></div>` : ""}
 ${JOBS.length > 6 ? `<input type="search" id="q" placeholder="Find a job" value="${esc(UI.q)}" aria-label="Find a job">` : ""}
 <div class="cards" id="jcards">${jobCards()}</div>`;
   dock(`<button class="btn pri" type="button" data-a="newjob">${ICON.plus}New job</button>`);
 }
 function jobCards(){
-  const q = UI.q.toLowerCase(), L = JOBS.filter(j => !q || (j.name + " " + Object.values(j.vals).join(" ")).toLowerCase().includes(q)).sort((a, b) => b.t - a.t);
+  const ws = UI.q.toLowerCase().split(/\s+/).filter(Boolean), L = JOBS.filter(j => { const h = (j.name + " " + Object.values(j.vals).join(" ")).toLowerCase(); return ws.every(w => h.includes(w)); }).sort((a, b) => b.t - a.t);
   return L.map(j => { const n = jobPhotos(j.id).length, a = firstVal(j); return `<button class="card" type="button" data-go="job-${j.id}"><b>${esc(j.name)}</b>
 <span class="sub">${a ? esc(a) + " · " : ""}${n} photo${n === 1 ? "" : "s"} · ${esc(ago(j.t))}</span></button>`; }).join("")
   || `<p class="empty">${JOBS.length ? "No jobs match." : "No jobs yet.<br>Tap <b>New job</b> to start."}</p>`;
 }
 
 function updBar(j){
-  const n = jobPhotos(j.id).filter(p => behind(p, j) && canRestamp(p)).length;
-  return n ? `<div class="upd"><b>The photos still show the old job info.</b><button class="btn pri" type="button" data-a="restamp">Fix it on ${n === 1 ? "the 1 photo" : `all ${n} photos`}</button></div>` : "";
+  const L = jobPhotos(j.id).filter(p => behind(p, j) && canRestamp(p)), n = L.length, info = L.some(p => jobKey(p.rec.job || {}) !== jobKey(stampedJob(j)));
+  return n ? `<div class="upd"><b>${info ? "The photos still show the old job info." : "Your name isn't on these photos yet."}</b><button class="btn pri" type="button" data-a="restamp">Fix it on ${n === 1 ? "the 1 photo" : `all ${n} photos`}</button></div>` : "";
 }
 function viewJob(j){
   setTitle(j.name);
   const list = jobPhotos(j.id), a = firstVal(j), open = !list.length || UI.infoOpen === j.id;
-  app().innerHTML = `${!S.me.name ? `<div class="note">Your name isn't on your photos yet. <a class="maplink" href="#settings">Add it</a></div>` : ""}
+  app().innerHTML = `${!S.me.name ? `<div class="note">Your name isn't on your photos yet. <button class="btn sm pri" type="button" data-a="addname">Add your name</button></div>` : ""}
 <details class="jobinfo" ${open ? "open" : ""}><summary><span class="grow"><b>${esc(j.name)}</b>${a ? `<br><span class="sub">${esc(a)}</span>` : ""}</span><span class="chg">${ICON.pen}Change</span></summary>
 <label class="f"><span>Job name</span><input data-jf="name" value="${esc(j.name)}" maxlength="80" autocomplete="off"></label>
 ${S.fields.map(f => `<label class="f"><span>${esc(f.label)}</span><input data-jf="${esc(f.id)}" value="${esc(j.vals[f.id] || "")}" maxlength="200" autocomplete="off"></label>`).join("")}
@@ -731,7 +752,7 @@ function viewSettings(){
   setTitle("Settings");
   const st = S.stamp, open = UI.open || {};
   const sec = (id, t, body) => `<details class="set" data-sec="${id}" ${open[id] ? "open" : ""}><summary>${t}</summary>${body}</details>`;
-  app().innerHTML = sec("me", "About you", `<p class="sub">Prints on your photos. Saved on this phone only.</p>${txt("me.name", S.me.name, "Your name", "First and last")}${txt("me.company", S.me.company, "Company")}${txt("me.phone", S.me.phone, "Phone", "", 30)}${txt("me.lic", S.me.lic, "License #", "", 40)}`)
+  app().innerHTML = sec("me", "About you", `<p class="sub">Prints on your photos. Saved on this phone only.</p>${txt("me.name", S.me.name, "Your name", "First and last")}${txt("me.company", S.me.company, "Company")}${txt("me.phone", S.me.phone, "Phone", "", 30)}${txt("me.lic", S.me.lic, "License #", "", 40)}<p class="sub">Saved as you type.</p><button class="btn pri" type="button" data-a="medone">Done</button>`)
   + sec("stamp", "Stamp on the photo", `<img class="prev" id="sprev" alt="Preview of the stamp on a sample photo">
 <p><b>Where</b></p>${seg("stamp.pos", [["below", "Under the photo"], ["bottom", "On the photo, bottom"], ["top", "On the photo, top"]], st.pos)}
 <p><b>Size</b></p>${seg("stamp.size", [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["xl", "Extra large"]], st.size)}
@@ -748,7 +769,8 @@ ${txt("stamp.custom", st.custom, "Your own line", "Like: Permit 24-1234", 80)}
   + sec("fields", "Job boxes", `<p class="sub">The boxes every job has. Address is the only one to start. Add more (lot, permit, PO #) if you want them.</p>
 <ul class="lines">${S.fields.map((f, i) => `<li><input data-fl="${i}" value="${esc(f.label)}" aria-label="Box name" maxlength="40" style="flex:1"><button class="ib" type="button" data-fmv="${i}|-1" aria-label="Move up">${ICON.up}</button><button class="ib" type="button" data-fmv="${i}|1" aria-label="Move down">${ICON.dn}</button><button class="ib" type="button" data-fdel="${i}" aria-label="Remove ${esc(f.label)}">${ICON.x}</button></li>`).join("")}</ul>
 <button class="btn sm" type="button" data-a="fadd">${ICON.plus}Add a box</button>`)
-  + sec("photo", "Photos", `${chk("photo.gps", S.photo.gps, "Record location", "Off: the app never asks for location.")}
+  + sec("photo", "Photos", `${chk("photo.gps", S.photo.gps, "Put the location on photos", "When this is off, the app never asks for location.")}
+<p class="sub"><b>Photos say "location permission is off"?</b><br>iPhone: phone Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using.<br>Android: tap the lock next to the web address → Permissions → Location → Allow.</p>
 <p><b>Photo size</b></p>${seg("photo.max", [[1600, "Small"], [2400, "Normal"], [3200, "Big"], [4096, "Biggest"]], S.photo.max)}
 <p><b>Distances</b></p>${seg("photo.units", [["ft", "Feet"], ["m", "Meters"]], S.photo.units)}
 ${chk("photo.clearNote", S.photo.clearNote, "Clear the note after each photo")}
@@ -764,6 +786,7 @@ ${chk("photo.clearNote", S.photo.clearNote, "Clear the note after each photo")}
 <p class="sub">The time comes from the phone's clock and the location from the phone's GPS.</p>
 <div class="row"><button class="btn sm bad" type="button" data-a="wipe">Erase everything on this phone</button></div>`);
   stampPreview(); fnEx(); storageInfo();
+  if (UI.focusName){ UI.focusName = false; const i = $('[data-set="me.name"]'); if (i){ i.scrollIntoView({block: "center"}); setTimeout(() => i.focus(), 60); } }
 }
 async function stampPreview(){
   const im = $("#sprev"); if (!im) return;
@@ -815,7 +838,7 @@ async function backup(){
       if (t && okThumb(t.t)) files.push({name: `thumbs/${p.id}.txt`, data: t.t, date: p.at}); }
     files.unshift({name: "backup.json", data: JSON.stringify({app: APP, kind: "backup", version: VER, made: Date.now(), settings: S, jobs: JOBS, photos, log, meta: {seq: SEQ, head: HEAD, logN: LOGN}})});
     const blob = zipBlob(files); busy("");
-    if (await readySend(blob, `proofin-cam-backup_${today()}.zip`, "Proofin Cam backup")){ LASTBK = Date.now(); await db.put("kv", LASTBK, "lastBackup"); }
+    if (await readySend(blob, `proofin-cam-backup_${today()}.zip`, "Proofin Cam backup")){ LASTBK = Date.now(); await db.put("kv", LASTBK, "lastBackup"); if (route === "jobs") render(); }
   } catch(e){ busy(""); toast("Backup failed: " + e.message, 5000); }
 }
 /* restore: everything is written into a NEW database beside the current one, checked, and only then switched to.
@@ -869,12 +892,13 @@ function pickFile(kind, accept){ pickFor = kind; const i = $("#pick"); i.value =
 const noteNow = () => $("#nextNote") ? $("#nextNote").value : "";
 
 document.addEventListener("click", async e => {
-  const t = e.target.closest("button,[data-go]"); if (!t || t.closest("dialog") || t.disabled) return;
+  const t = e.target.closest("button,[data-go]"); if (!t || t.closest("dialog") || t.closest("#undo") || t.disabled) return;
   const d = t.dataset, j = job(rid);
   if (stale && d.a && d.a !== "reload"){ toast("Proofin Cam is open somewhere else. Close it, then tap Reload.", 4000); return; }
   if (t.id === "back"){ if (history.length > 1 && location.hash) history.back(); else go(""); return; }
   if ("go" in d){ e.preventDefault(); go(d.go); return; }
-  if (d.nav){ go("photo-" + d.nav); return; }
+  if (d.hide){ lsSet("fp-" + d.hide, String(Date.now() + (d.hide === "tipHome" ? 7 : 3) * 864e5)); render(); return; }
+  if (d.nav){ location.replace("#photo-" + d.nav); return; }
   /* settings controls */
   if (d.set && d.val !== undefined){ const cur = getPath(d.set); setPath(d.set, typeof cur === "number" ? +d.val : d.val); await settingsChanged(true); return; }
   if (d.lmv){ const [i, s] = d.lmv.split("|").map(Number), L = S.stamp.lines, k = i + s; if (k >= 0 && k < L.length){ [L[i], L[k]] = [L[k], L[i]]; await settingsChanged(true); } return; }
@@ -889,6 +913,8 @@ ${S.fields.map(f => `<label class="f"><span>${esc(f.label)} <span class="sub">(o
     const nj = tidyJob({id: uid(), name: r.vals.name.trim() || "Job " + today(), vals: Object.fromEntries(S.fields.map(f => [f.id, (r.vals["f_" + f.id] || "").trim()]).filter(x => x[1]))});
     JOBS.unshift(nj); await saveJobs(); go("job-" + nj.id); return; }
   if (a === "reload"){ location.reload(); return; }
+  if (a === "addname"){ UI.open = {me: true}; UI.focusName = true; go("settings"); return; }
+  if (a === "medone"){ if (history.length > 1) history.back(); else go(""); return; }
   if (a === "cam" && j){ startShot({job: j.id, note: noteNow()}); return; }
   if (a === "gal" && j){ startShot({job: j.id, note: noteNow()}, true); return; }
   if (a === "sendall" && j){ const L = jobPhotos(j.id); if (!L.length) return toast("No photos in this job yet."); await sharePhotos(L); return; }
@@ -899,16 +925,18 @@ ${S.fields.map(f => `<label class="f"><span>${esc(f.label)} <span class="sub">(o
     busy("Deleting the job…"); try { await trashPhotos(jobPhotos(j.id)); JOBS = JOBS.filter(x => x !== j); await saveJobs(); await queue(() => addLog("jobdel", {job: j.id, name: j.name})); } finally { busy(""); } toast("Job deleted."); go(""); return; }
   const p = route === "photo" ? PH.find(x => x.id === rid) : null;
   if (a === "psend" && p){ await sharePhotos([p]); return; }
-  if (a === "ptrash" && p){ if (await ask("Delete this photo?", "It goes to Recently deleted (Settings → Backup), so you can still get it back.", "Delete", true)){ const jj = p.job; await trashPhotos([p]); toast("Deleted."); go(job(jj) ? "job-" + jj : ""); } return; }
+  if (a === "ptrash" && p){ if (await ask("Delete this photo?", "It goes to Recently deleted (Settings → Backup), so you can still get it back.", "Delete", true)){ const jj = p.job; await trashPhotos([p]); undoBar("Photo deleted.", async () => { await restorePhoto(p); toast("Put back."); render(); }); go(job(jj) ? "job-" + jj : ""); } return; }
   if (a === "logo"){ pickFile("logo", "image/*"); return; }
   if (a === "nologo"){ S.stamp.logo = null; await settingsChanged(true); return; }
-  if (a === "fadd"){ const n = await askText("New job box", "What's it called?", "", "Like: Lot #, Permit #, PO #"); if (!n) return; S.fields.push({id: uid(), label: n.slice(0, 40)}); await settingsChanged(true); return; }
+  if (a === "fadd"){ const n = await askText("New job box", "What's it called?", "", "Like: Lot #, Permit #, PO #"); if (!n) return; const id = uid(); S.fields.push({id, label: n.slice(0, 40)});
+    let at = -1; S.stamp.lines.forEach((L, i) => { if (L.k === "job" || L.k.startsWith("f:")) at = i; }); S.stamp.lines.splice(at + 1, 0, {k: "f:" + id, on: 1});
+    toast(`"${n.slice(0, 40)}" added. It's in New job and prints on photos.`, 3500); await settingsChanged(true); return; }
   if (a === "backup"){ await backup(); return; }
   if (a === "restore"){ pickFile("restore", ".zip,application/zip"); return; }
   if (a === "tempty"){ const L = PH.filter(x => x.trash); if (await ask("Delete all for good?", `${L.length} photo${L.length > 1 ? "s" : ""} will be gone and can't come back.`, "Delete all for good", true)){ for (const x of L) await deleteForGood(x); render(); } return; }
   if (a === "wipe"){ if (!await ask("Erase everything?", "Every job, photo and setting on this phone will be deleted. Make a backup first if you might want them.", "Erase all", true)) return;
     if (!await ask("Are you sure?", "This can't be undone.", "Yes, erase", true)) return;
-    for (const s of ["photos", "blobs", "thumbs", "log", "kv"]) await db.clear(s); location.hash = ""; location.reload(); return; }
+    busy("Erasing…"); for (const s of ["photos", "blobs", "thumbs", "log", "kv"]) await db.clear(s); try { sessionStorage.setItem("fp-erased", "1"); } catch(err){ /* no note */ } location.hash = ""; location.reload(); return; }
 });
 document.addEventListener("input", async e => {
   const t = e.target;
@@ -950,7 +978,7 @@ async function loadAll(){
     const s0 = await db.get("kv", "settings"); S = tidy(merge(DEF, s0 || {})); logoC = {src: null, img: null};
     JOBS = ((await db.get("kv", "jobs")) || []).map(tidyJob);
     const m = (await db.get("kv", "meta")) || {}; SEQ = +m.seq || 0; HEAD = typeof m.head === "string" ? m.head : ""; LOGN = +m.logN || 0;
-    LASTBK = +(await db.get("kv", "lastBackup")) || 0; const c = await db.get("kv", "clock"); CLK = c && +c.at ? {at: +c.at, tz: str(c.tz, 60)} : null;
+    LASTBK = +(await db.get("kv", "lastBackup")) || 0; const c = await db.get("kv", "clock"); CLK = c && +c.at ? {at: +c.at, tz: str(c.tz, 60), max: +c.max || +c.at} : null;
     PH = (await db.all("photos")).map(tidyPhoto).filter(Boolean); THUMB.clear();
     for (const p of PH) if (p.seq > SEQ) SEQ = p.seq;
     const lost = PH.filter(p => !p.trash && !job(p.job));   /* a photo whose job is gone: put it where it can be seen */
@@ -967,6 +995,7 @@ const getLock = () => new Promise(ok => { try { if (!navigator.locks || !navigat
   await loadAll();
   let lost = null; try { lost = JSON.parse(sessionStorage.getItem("fp-pending") || "null"); sessionStorage.removeItem("fp-pending"); } catch(e){ lost = null; }
   render();
+  try { if (sessionStorage.getItem("fp-erased")){ sessionStorage.removeItem("fp-erased"); toast("Everything was erased.", 4000); } } catch(e){ /* no note */ }
   if (lost && Date.now() - lost.t < 5 * 60e3 && SEQ === lost.n) dlg("Your last photo didn't come through", "<p>The phone closed Proofin Cam while the camera was open (usually when it's low on memory). Please take that photo again.</p>", [{t: "OK", pri: true}]);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
