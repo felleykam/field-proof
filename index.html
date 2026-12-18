@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<title>Field Proof</title>
-<meta name="description" content="Free, offline photo proof app for the trades. Stamped photos, job checklists, reports and fingerprints. No account, no ads, nothing leaves your phone unless you send it.">
-<meta name="theme-color" content="#14161a">
+<title>Proofin Cam</title>
+<meta name="description" content="Free, simple photo proof app for the trades. Stamped photos sorted by job. Works offline. No account, no ads, nothing leaves your phone unless you send it.">
+<meta name="theme-color" content="#2a1a2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Field Proof">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Proofin Cam">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--card:light-dark(#f3f3f0,#1d2025);--line:light-dark(#d9d9d3,#30343b);--ink:light-dark(#111214,#f2f2ef);--sub:light-dark(#55585e,#a9adb4);--acc:#ffd400;--on-acc:#111;--bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#1b7a3a,#7fd99a);--fs:16px}
+:root{color-scheme:light dark;--bg:light-dark(#fbf5ec,#1b1217);--card:light-dark(#f3e5d2,#2a1c24);--line:light-dark(#9a7d60,#86677a);--ink:light-dark(#2b1a1f,#f8ede3);--sub:light-dark(#6e5650,#c4aaa0);--acc:#f26a21;--on-acc:#1b0f12;--dusk:#2a1a2e;--bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#1b7a3a,#7fd99a);--fs:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-theme=hivis]{color-scheme:light;--bg:#ffd400;--card:#fff3a6;--line:#111;--ink:#000;--sub:#222;--acc:#111;--on-acc:#ffd400;--bad:#9b0000;--good:#004d1a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -28,48 +29,37 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;min-height:0;accen
 input[type=color]{padding:2px;width:56px;height:46px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 a{color:inherit}
-header.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#14161a;color:#fff}
+header.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--dusk);color:#fff;border-bottom:4px solid #f26a21}
+header.bar .logo{width:34px;height:34px;border-radius:9px;flex:none}
 header.bar h1{font-size:20px;line-height:1.1;margin:0;flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-header.bar .ib{color:#fff;border-color:#3a3f47}
+header.bar .ib,header.bar .hset{color:#fff;border-color:#8a6a86;background:transparent}
+header.bar .hset{min-height:46px;padding:6px 12px;font-size:16px}
+header.bar .logo{box-shadow:0 0 0 1.5px #f26a21;cursor:pointer}
+header.bar h1{cursor:pointer}
 main{max-width:860px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-right)) 24px max(14px,env(safe-area-inset-left))}
 h2{font-size:22px;line-height:1.15;margin:18px 0 8px}
 h3{font-size:17px;margin:14px 0 6px}
 p{margin:6px 0}
-.sub{color:var(--sub);font-size:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:650;cursor:pointer;text-decoration:none;text-align:center}
+.sub{color:var(--sub);font-size:.875em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:650;cursor:pointer;text-decoration:none;text-align:center}
 .btn.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .btn.bad{color:var(--bad)}
-.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
+.btn.sm{min-height:46px;padding:6px 12px;font-size:.94em}
 .btn svg,.ib svg{width:22px;height:22px;flex:none}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;flex:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row.end{justify-content:flex-end}
 .grow{flex:1}
 .cards{display:grid;gap:10px;margin:10px 0}
 .card{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
-.card b{display:block;font-size:18px;line-height:1.25}
-.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
-.meter i{display:block;height:100%;background:var(--ink)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.chip{flex:none;min-height:42px;padding:6px 14px;border-radius:21px;border:2px solid var(--line);background:var(--card);font-weight:650;cursor:pointer;scroll-snap-align:start;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.shots{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:6px}
-.shots li{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;min-height:58px}
-.shots li.done{border-color:var(--good)}
-.shots .st{width:26px;height:26px;border-radius:50%;border:2px solid var(--sub);flex:none;display:grid;place-items:center}
-.shots li.done .st{background:var(--good);border-color:var(--good);color:var(--bg)}
-.shots .tx{flex:1;line-height:1.3}
-.shots img{width:46px;height:46px;object-fit:cover;border-radius:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:8px 0}
+.card b{display:block;font-size:1.2em;line-height:1.25}
+.btn[disabled]{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:8px 0}
 .th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:var(--card);padding:0;cursor:pointer}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 img[data-th]:not([src]){visibility:hidden}
-.th span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.66);color:#fff;font-size:12px;padding:2px 6px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.th .ck{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.4)}
-.th[aria-pressed=true]{border-color:var(--ink);outline:3px solid var(--ink)}
-.th[aria-pressed=true] .ck{background:var(--acc);border-color:var(--on-acc)}
+.th span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.66);color:#fff;font-size:.75em;padding:2px 6px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--bg);border-top:2px solid var(--line)}
-.dock .btn{flex:1;min-height:56px;font-size:18px}
+.dock .btn{flex:1;min-height:66px;font-size:20px}
 .dock .btn.pri{flex:2}
 details.set{background:var(--card);border:2px solid var(--line);border-radius:14px;margin:10px 0;padding:0 14px}
 details.set>summary{cursor:pointer;font-weight:750;font-size:18px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:8px}
@@ -81,25 +71,33 @@ label.f{display:block;margin:10px 0}
 label.f>span{display:block;font-weight:650;margin-bottom:4px}
 label.ck{display:flex;gap:12px;align-items:center;min-height:46px;cursor:pointer}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.seg button{min-height:42px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.seg button{min-height:46px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lines{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
 .lines li{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}
-.lines li label{flex:1;display:flex;gap:10px;align-items:center;min-height:42px}
-.lines .ib{width:40px;height:40px}
+.lines li label{flex:1;display:flex;gap:10px;align-items:center;min-height:46px}
+.lines .ib{width:46px;height:46px}
 .prev{width:100%;border-radius:10px;border:2px solid var(--line);display:block;margin:8px 0;background:#000}
-.stg{border:2px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg)}
-.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0;font-size:15px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0;font-size:.94em}
 .facts dt{color:var(--sub)}
 .facts dd{margin:0;overflow-wrap:anywhere}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
-.big img{width:100%;border-radius:10px;display:block;background:#000}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8em;overflow-wrap:anywhere}
+.big img{width:100%;max-height:72vh;object-fit:contain;border-radius:10px;display:block;background:#000}
+.maplink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;margin-left:6px;border:2px solid var(--line);border-radius:10px;text-decoration:none;font-weight:650}
+.jobinfo{background:var(--card);border:2px solid var(--line);border-left:6px solid var(--acc);border-radius:14px;padding:4px 14px 6px;margin:4px 0 10px}
+.jobinfo>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0;cursor:pointer}
+.jobinfo>summary::-webkit-details-marker{display:none}
+.chg{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:6px 14px;border-radius:12px;background:var(--acc);color:var(--on-acc);font-weight:700;flex:none}
+.chg svg{width:20px;height:20px}
+.jobinfo[open] .chg{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.upd{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);border:2px dashed var(--acc)}
+.upd .btn{min-height:58px;font-size:1.05em}
 .note{background:var(--card);border-left:6px solid var(--acc);padding:10px 12px;border-radius:8px;margin:10px 0}
-.note.warn{background:#b3261e;color:#fff;border-left-color:#ffd400}.note.warn .btn{color:#111;background:#fff;border-color:#fff}
+.note.warn{background:#b3261e;color:#fff;border-left-color:#ffd27a}.note.warn .btn{color:#111;background:#fff;border-color:#fff}
 :root[data-theme=hivis] .note{border-left-color:#000}
 .ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
 .empty{text-align:center;color:var(--sub);padding:28px 10px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;background:#14161a;color:#fff;padding:12px 16px;border-radius:12px;max-width:min(92vw,520px);box-shadow:0 6px 24px rgba(0,0,0,.35);display:none}
+#toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));text-align:center;z-index:60;background:var(--dusk);color:#fff;padding:12px 16px;border-radius:12px;max-width:min(92vw,520px);box-shadow:0 6px 24px rgba(0,0,0,.35);display:none}
 #toast.on{display:block}
 #busy{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:none;place-items:center;color:#fff;font-weight:700;font-size:18px;text-align:center;padding:20px}
 #busy.on{display:grid}
@@ -107,50 +105,26 @@ dialog{border:2px solid var(--line);border-radius:16px;background:var(--bg);colo
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog h2{margin-top:0}
 .dbtn{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:8px;margin-top:14px}
-#mk{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column}
-#mk.on{display:flex}
-#mk .tools{display:flex;flex-wrap:wrap;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#14161a;color:#fff;justify-content:center}
-#mk .tools button{min-height:44px;min-width:44px;padding:4px 10px;border-radius:10px;border:2px solid #3a3f47;background:#22262c;color:#fff;font-weight:650;cursor:pointer}
-#mk .tools button[aria-pressed=true]{background:#fff;color:#000}
-#mk .sw{width:44px;padding:0}
-#mk .stage{flex:1;display:grid;place-items:center;overflow:hidden;touch-action:none}
-#mk canvas{touch-action:none;max-width:100%;max-height:100%}
-#mk .foot{display:flex;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#14161a}
-#mk .foot .btn{flex:1}
-.rep{background:#fff;color:#111;border-radius:12px;padding:16px;border:2px solid var(--line)}
-.rep h1{font-size:26px;margin:0 0 4px}
-.rep .ph{break-inside:avoid;margin:14px 0;border-top:1px solid #ccc;padding-top:10px}
-.rep .ph img{max-width:100%;display:block;border:1px solid #ccc}
-.rep .cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rep table{border-collapse:collapse;width:100%;font-size:14px}
-.rep td,.rep th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
-.rep small{color:#555}
-@media print{header.bar,.dock,.noprint,#toast{display:none!important}body{padding:0;background:#fff}main{max-width:none;padding:0}.rep{border:0;padding:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="bar"><button class="ib" id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="ttl">Field Proof</h1><button class="ib" type="button" data-go="verify" aria-label="Check a photo or zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></button><button class="ib" type="button" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></header>
-<main id="app"><p class="empty">Loading…</p><noscript><p class="empty">Field Proof needs JavaScript turned on.</p></noscript></main>
+<header class="bar"><button class="ib" id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><svg class="logo" data-go="" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1f4a"/><stop offset=".55" stop-color="#e0532a"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><circle cx="32" cy="40" r="13" fill="#ffd27a"/><path d="M0 44h14l3-6h14l3 6h30v20H0z" fill="#7a2e1f"/><path d="M0 52h64v12H0z" fill="#4e1a17"/><path d="M10 10h8M10 10v8M54 10h-8M54 10v8" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg><h1 id="ttl" data-go="">Proofin Cam</h1><button class="btn hset" type="button" id="setbtn" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button></header>
+<main id="app"><p class="empty">Loading…</p><noscript><p class="empty">Proofin Cam needs JavaScript turned on.</p></noscript></main>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="gal" accept="image/*" multiple hidden>
 <input type="file" id="pick" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="busy" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
-<div id="mk" role="dialog" aria-label="Mark up photo">
-  <div class="tools" id="mkTools"></div>
-  <div class="stage" id="mkStage"><canvas id="mkC"></canvas></div>
-  <div class="foot"><button class="btn" type="button" data-mk="cancel">Cancel</button><button class="btn" type="button" data-mk="undo">Undo</button><button class="btn pri" type="button" data-mk="save">Save copy</button></div>
-</div>
 <script>
 {
 "use strict";
-/* ============ Field Proof: free, offline, open-source photo proof for the trades (MIT License) ============
+/* ============ Proofin Cam: free, offline, open-source photo proof for the trades (MIT License) ============
    Everything is stored on this phone (IndexedDB). Nothing is sent anywhere unless the person shares or saves a file.
    Each photo gets a frozen record (time, place, job, who) and two SHA-256 fingerprints (the stamped photo and the record).
-   Every photo, move, trash and delete is written to a chained log, so a missing or changed entry shows up in "Check my records". */
-const APP = "Field Proof", VER = "1.0.0", BUILD = "fp-2026-12-15b";
+   Every photo, update, delete and restore is written to a chained log, kept in backups. */
+const APP = "Proofin Cam", VER = "2.0.0", BUILD = "fp-2026-12-17c";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -162,14 +136,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ICON = {
   cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg>',
   gal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg>',
-  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>',
-  zip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>',
-  sel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>',
-  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
   dn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8"/></svg>'
 };
 
@@ -199,7 +170,7 @@ async function sha(data){
   return sha256js(u8);
 }
 window.__fp = {sha256js, sha, canon, zip: f => zipBlob(f), put: (k, v) => db.put("kv", v, k),   /* for the test page */
-  get st(){ return {n: PH.length, name: DBNAME, mem: memOnly, stale, ver: idb ? idb.version : 0, jobs: JOBS.map(j => j.id), ph: PH.map(p => p.id)}; }};   /* for the test page */
+  get st(){ return {build: BUILD, n: PH.length, name: DBNAME, mem: memOnly, stale, ver: idb ? idb.version : 0, jobs: JOBS.map(j => j.id), ph: PH.map(p => p.id)}; }};   /* for the test page */
 
 /* ---------------- storage: IndexedDB on the phone; if a browser blocks it, photos live in memory until the page closes ---------------- */
 let idb = null, memOnly = false;
@@ -215,7 +186,7 @@ const openDB = (name = DBNAME) => new Promise(ok => { try { const r = indexedDB.
     d.onversionchange = () => { d.close(); if (d === idb){ idb = null; stale = true; render(); } };   /* a newer copy needs the storage: step aside, ask for a reload */
     ok(d); };
   r.onerror = () => ok(null);
-  r.onblocked = () => busy("Field Proof is open in another tab or window. Close it to finish opening.");   /* wait for it; never drop to memory-only */
+  r.onblocked = () => busy("Proofin Cam is open in another tab or window. Close it to finish opening.");   /* wait for it; never drop to memory-only */
   } catch(e){ ok(null); } });
 /* which database is live: the pointer, or if that's gone, the newest database marked complete. Never "start fresh" by mistake. */
 async function pickDB(){
@@ -232,7 +203,7 @@ async function pickDB(){
 const tx = (s, mode, fn) => new Promise((ok, no) => { let res; const t = idb.transaction(s, mode), q = fn(t.objectStore(s));
   if (q) q.onsuccess = () => { res = q.result; }; t.oncomplete = () => ok(res); t.onerror = () => no(t.error); t.onabort = () => no(t.error || new Error("Storage write stopped")); });
 const KEYP = {photos: "id", blobs: "id", thumbs: "id", log: "n"};
-const gone = () => Promise.reject(new Error("Field Proof was updated in another tab. Reload this page first."));
+const gone = () => Promise.reject(new Error("Proofin Cam is open somewhere else. Close it, then reload this page."));
 const M = f => stale ? gone() : Promise.resolve(f());   /* memory-only mode, and never after another copy took over */
 const db = {
   get: (s, k) => idb ? tx(s, "readonly", st => st.get(k)) : M(() => mem[s].get(k)),
@@ -249,38 +220,21 @@ function dbMulti(ops, D = idb){
     t.oncomplete = () => ok(); t.onerror = () => no(t.error); t.onabort = () => no(t.error || new Error("Storage write stopped")); });
 }
 
-/* ---------------- settings: every part of the app can be changed, and a crew can share one setup ---------------- */
-const LINE_KEYS = {time: "Date and time", job: "Job name", stage: "Stage", shot: "Shot (checklist item)", note: "Note", gps: "GPS location", tech: "Your name", company: "Company", phone: "Phone", lic: "License #", custom: "Your own line", seq: "Proof number"};
+/* ---------------- settings: the stamp, the job boxes and the look can all be changed ---------------- */
+const LINE_KEYS = {time: "Date and time", job: "Job name", note: "Note", gps: "GPS location", tech: "Your name", company: "Company", phone: "Phone", lic: "License #", custom: "Your own line", seq: "Photo number"};
 const DEF = {
-  v: 1,
-  app: {title: "Field Proof"},
+  v: 2,
+  app: {title: "Proofin Cam"},
   me: {name: "", company: "", phone: "", lic: ""},
-  stamp: {pos: "below", size: "m", look: "dark", colors: {bg: "#111417", fg: "#ffffff", sub: "#c4ccd2", acc: "#ffd400"}, opacity: 0.85, font: "system",
-    date: "long", h24: false, secs: true, tz: true, labels: true, custom: "", logo: null, logoSide: "right",
-    lines: [{k: "time", on: 1}, {k: "job", on: 1}, {k: "f:addr", on: 1}, {k: "f:lot", on: 1}, {k: "f:permit", on: 0}, {k: "f:gc", on: 0}, {k: "stage", on: 1}, {k: "shot", on: 1}, {k: "note", on: 1},
-      {k: "gps", on: 1}, {k: "tech", on: 1}, {k: "company", on: 0}, {k: "phone", on: 0}, {k: "lic", on: 0}, {k: "custom", on: 0}, {k: "seq", on: 1}]},
-  photo: {max: 2400, q: 0.88, gps: true, units: "ft", keepOrig: false, clearNote: true, after: "stay"},
-  fields: [{id: "addr", label: "Address"}, {id: "lot", label: "Lot #"}, {id: "permit", label: "Permit #"}, {id: "gc", label: "Builder / GC"}],
-  templates: [],
-  files: {pattern: "{job}_{stage}_{date}_{time}_{seq}"},
-  report: {title: "Photo proof report", per: 1, gps: true, fp: true, notes: true, log: true, missing: true, small: true, fields: true},
-  look: {theme: "auto", accent: "#ffd400", size: 16}
+  stamp: {pos: "below", size: "m", look: "sunset", colors: {bg: "#2a1a2e", fg: "#ffffff", sub: "#e8cfc0", acc: "#f26a21"}, opacity: 0.85, font: "system",
+    date: "long", h24: false, secs: false, tz: false, labels: true, custom: "", logo: null, logoSide: "right",
+    lines: [{k: "time", on: 1}, {k: "job", on: 1}, {k: "f:addr", on: 1}, {k: "note", on: 1}, {k: "gps", on: 1}, {k: "tech", on: 1},
+      {k: "company", on: 0}, {k: "phone", on: 0}, {k: "lic", on: 0}, {k: "custom", on: 0}, {k: "seq", on: 0}]},
+  photo: {max: 2400, q: 0.88, gps: true, units: "ft", keepOrig: false, clearNote: true},
+  fields: [{id: "addr", label: "Address"}],
+  files: {pattern: "{job}_{date}_{time}_{seq}"},
+  look: {theme: "auto", accent: "#f26a21", size: 18}
 };
-const T0 = [
-  {id: "res", name: "Plumbing: new house", stages: [
-    {name: "Underground", shots: ["Water test at the standpipe (full)", "Cleanouts", "Pipe bedding and slope", "Sleeves through footing or wall", "Overview of the whole trench"]},
-    {name: "Rough-in / top-out", shots: ["DWV test (water or air)", "Water lines on the test gauge", "Nail plates and strapping", "Fire caulking at penetrations", "Tub and shower valve heights", "Overview of each bathroom"]},
-    {name: "Gas", shots: ["Test gauge with the tag", "Drip legs / sediment traps", "Shutoffs at each appliance", "Meter or regulator"]},
-    {name: "Water heater", shots: ["Venting", "Expansion tank", "T&P discharge line", "Strapping", "Data plate"]},
-    {name: "Trim / final", shots: ["Fixtures set", "Hose bibs", "Water heater running", "Final walk-through"]}]},
-  {id: "svc", name: "Service call", stages: [
-    {name: "Found", shots: ["Problem as found", "Make, model and serial", "Damage around it"]},
-    {name: "Repair", shots: ["Work in progress", "Parts used"]},
-    {name: "Done", shots: ["Finished repair", "Area cleaned up", "Tested and running"]}]},
-  {id: "gen", name: "General: before, during, after", stages: [
-    {name: "Before", shots: ["Overview before work"]}, {name: "During", shots: []}, {name: "After", shots: ["Overview after work"]}]}
-].map(t => ({id: t.id, name: t.name, stages: t.stages.map((s, i) => ({id: t.id + i, name: s.name, shots: s.shots.map((x, n) => ({id: t.id + i + "-" + n, t: x}))}))}));
-DEF.templates = T0;
 
 function merge(def, v){
   if (Array.isArray(def)) return Array.isArray(v) ? clone(v) : clone(def);
@@ -290,14 +244,10 @@ function merge(def, v){
 }
 const str = (v, n = 200) => String(v == null ? "" : v).slice(0, n);
 const sid = (v, n = 40) => String(v == null ? "" : v).replace(/[^A-Za-z0-9_-]/g, "").slice(0, n);   /* ids go into the page, so only safe letters */
-function tidyStages(a){
-  return (Array.isArray(a) ? a : []).filter(s => s && typeof s === "object").slice(0, 40).map(s => ({id: sid(s.id) || uid(), name: str(s.name, 60) || "Stage",
-    shots: (Array.isArray(s.shots) ? s.shots : []).filter(x => x && typeof x === "object").slice(0, 60).map(x => ({id: sid(x.id, 60) || uid(), t: str(x.t, 120)})).filter(x => x.t)}));
-}
 function tidy(S){
-  S.fields = S.fields.filter(f => f && typeof f === "object").slice(0, 30).map(f => ({id: sid(f.id), label: str(f.label, 40) || "Field"})).filter(f => f.id);
-  S.templates = S.templates.filter(t => t && typeof t === "object").slice(0, 40).map(t => ({id: sid(t.id) || uid(), name: str(t.name, 60) || "Job type", stages: tidyStages(t.stages)}));
-  if (!S.templates.length) S.templates = clone(T0);
+  if (+S.v < 2){ if (S.look.accent === "#ffd400") S.look.accent = "#f26a21"; if (S.stamp.look === "dark") S.stamp.look = "sunset"; if (S.look.size === 16) S.look.size = 18;
+    if (S.app.title === "Field Proof") S.app.title = "Proofin Cam"; if (/\{(stage|shot)\}/.test(S.files.pattern)) S.files.pattern = DEF.files.pattern; S.v = 2; }
+  S.fields = S.fields.filter(f => f && typeof f === "object").slice(0, 30).map(f => ({id: sid(f.id), label: str(f.label, 40) || "Box"})).filter(f => f.id);
   const ok = k => k in LINE_KEYS || (k.startsWith("f:") && S.fields.some(f => "f:" + f.id === k)), seen = new Set();
   S.stamp.lines = S.stamp.lines.filter(L => L && typeof L.k === "string" && ok(L.k) && !seen.has(L.k) && seen.add(L.k)).map(L => ({k: L.k, on: L.on ? 1 : 0}));
   for (const k of Object.keys(LINE_KEYS)) if (!seen.has(k)) S.stamp.lines.push({k, on: 0});
@@ -305,19 +255,20 @@ function tidy(S){
   S.photo.max = [1600, 2400, 3200, 4096].includes(+S.photo.max) ? +S.photo.max : 2400;
   S.photo.q = Math.min(0.97, Math.max(0.6, +S.photo.q || 0.88));
   S.stamp.opacity = Math.min(1, Math.max(0.3, +S.stamp.opacity || 0.85));
-  S.look.size = Math.min(22, Math.max(14, +S.look.size || 16));
-  S.report.per = [1, 2, 3].includes(+S.report.per) ? +S.report.per : 1;
-  if (S.stamp.logo && !/^data:image\/(png|jpeg|webp);base64,/.test(S.stamp.logo)) S.stamp.logo = null;
+  S.look.size = Math.min(24, Math.max(14, +S.look.size || 18));
+  if (S.stamp.logo && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(S.stamp.logo)) S.stamp.logo = null;
   return S;
 }
 function tidyJob(j){
-  return {id: sid(j.id) || uid(), name: str(j.name, 80) || "Job", tpl: sid(j.tpl), stages: tidyStages(j.stages), vals: j.vals && typeof j.vals === "object" ? Object.fromEntries(Object.entries(j.vals).map(([k, v]) => [sid(k), str(v, 200)]).filter(x => x[0])) : {},
-    notes: str(j.notes, 4000), made: +j.made || Date.now(), t: +j.t || Date.now(), done: !!j.done, unsorted: !!j.unsorted};
+  return {id: sid(j.id) || uid(), name: str(j.name, 80) || "Job", vals: j.vals && typeof j.vals === "object" ? Object.fromEntries(Object.entries(j.vals).map(([k, v]) => [sid(k), str(v, 200)]).filter(x => x[0])) : {},
+    made: +j.made || Date.now(), t: +j.t || Date.now(), unsorted: !!j.unsorted};
 }
 
 /* a photo read from storage or a backup: anything that isn't plainly one is dropped */
 const tidyPhoto = p => { if (!p || typeof p !== "object" || !p.rec || typeof p.rec !== "object" || !p.id || sid(p.id) !== p.id) return null;
-  delete p.thumb; return Object.assign(p, {job: sid(p.job), stage: sid(p.stage), shot: sid(p.shot, 60), seq: Math.max(0, Math.floor(+p.seq || 0)), at: +p.at || 0, note: str(p.note, 120), trash: +p.trash || undefined}); };
+  delete p.thumb; delete p.stage; delete p.shot;
+  for (const k of ["tech", "job", "gps"]) if (!p.rec[k] || typeof p.rec[k] !== "object") p.rec[k] = k === "job" ? {name: ""} : {};
+  return Object.assign(p, {job: sid(p.job), seq: Math.max(0, Math.floor(+p.seq || 0)), at: +p.at || 0, note: str(p.note, 120), trash: +p.trash || undefined}); };
 const okThumb = t => typeof t === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t);
 
 /* ---------------- app state ---------------- */
@@ -325,7 +276,7 @@ let S = tidy(merge(DEF, {})), JOBS = [], PH = [], SEQ = 0, HEAD = "", LOGN = 0, 
 const THUMB = new Map();   /* small pictures, loaded only for what's on screen */
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const HOME = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch(e){ return false; } };
-const UI = {stage: "all", sel: null, q: "", filter: "open", next: {}, pending: null, urls: new Map()};
+const UI = {q: "", next: {}, pending: null, urls: new Map()};
 const saveS = () => db.put("kv", S, "settings").catch(() => toast("Couldn't save settings."));
 const saveJobs = () => db.put("kv", JOBS, "jobs").catch(() => toast("Couldn't save jobs: the phone may be out of space."));
 const job = id => JOBS.find(j => j.id === id);
@@ -351,7 +302,7 @@ const busy = (msg, skip) => { const b = $("#busy"); b.innerHTML = msg ? `<div>${
 /* dialogs built into the page (no browser pop-ups) */
 function dlg(title, body, buttons){
   return new Promise(ok => { const d = $("#dlg");
-    d.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2><div class="dbody">${body || ""}</div><div class="dbtn">${buttons.map((b, i) => `<button class="btn ${b.pri ? "pri" : ""} ${b.bad ? "bad" : ""}" value="${i}" type="submit">${esc(b.t)}</button>`).reverse().join("")}</div></form>`;
+    d.setAttribute("aria-labelledby", "dlgT"); d.innerHTML = `<form method="dialog"><h2 id="dlgT">${esc(title)}</h2><div class="dbody">${body || ""}</div><div class="dbtn">${buttons.map((b, i) => `<button class="btn ${b.pri ? "pri" : ""} ${b.bad ? "bad" : ""}" value="${i}" type="submit">${esc(b.t)}</button>`).reverse().join("")}</div></form>`;
     const f = $("form", d); let done = false;
     const fin = v => { if (done) return; done = true; const vals = {}; $$("[name]", d).forEach(el => { vals[el.name] = el.type === "checkbox" ? el.checked : el.value; }); try { d.close(); } catch(e){ /* already closed */ } ok({b: v, vals}); };
     f.addEventListener("submit", e => { e.preventDefault(); fin(e.submitter ? +e.submitter.value : buttons.findIndex(b => b.pri)); });
@@ -376,13 +327,13 @@ function fmtT(ts, o = S.stamp){
   try { return d.toLocaleString(undefined, opt); } catch(e){ return d.toString(); }
 }
 const fmtS = ts => new Date(ts).toLocaleString(undefined, {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
-const ago = ts => { const s = (Date.now() - ts) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " hr ago" : fmtS(ts); };
+const ago = ts => { const s = (Date.now() - ts) / 1000, d = new Date(ts), y = new Date(); y.setDate(y.getDate() - 1);
+  return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 43200 ? Math.round(s / 3600) + " hr ago" : d.toDateString() === y.toDateString() ? "yesterday" : fmtS(ts); };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const dist = m => S.photo.units === "m" ? Math.round(m) + " m" : Math.round(m * 3.28084) + " ft";
 const ll = g => `${Math.abs(g.lat).toFixed(5)}° ${g.lat >= 0 ? "N" : "S"}, ${Math.abs(g.lon).toFixed(5)}° ${g.lon >= 0 ? "E" : "W"}`;
 const mapUrl = g => `https://www.google.com/maps/search/?api=1&query=${+g.lat},${+g.lon}`;
-const proofNo = n => "#" + pad(Math.max(0, Math.floor(+n || 0)), 4);
-const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+const kb = n => n > 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 
 /* ---------------- reading the photo's own date (EXIF), to tell a fresh photo from an old one ---------------- */
 async function exifTime(file){
@@ -421,7 +372,7 @@ function warmGeo(){ if (!S.photo.gps || !navigator.permissions) return;
   navigator.permissions.query({name: "geolocation"}).then(s => { if (s.state === "granted") geoP = getGeo(); }).catch(() => {}); }
 
 /* ---------------- the stamp ---------------- */
-const LOOKS = {dark: {bg: "#111417", fg: "#ffffff", sub: "#c4ccd2", acc: "#ffd400"}, light: {bg: "#ffffff", fg: "#111111", sub: "#4a4a4a", acc: "#b00000"},
+const LOOKS = {sunset: {bg: "#2a1a2e", fg: "#ffffff", sub: "#e8cfc0", acc: "#f26a21"}, dark: {bg: "#1b1217", fg: "#ffffff", sub: "#d6c4bc", acc: "#f26a21"}, light: {bg: "#ffffff", fg: "#111111", sub: "#4a4a4a", acc: "#b00000"},
   hivis: {bg: "#ffd400", fg: "#000000", sub: "#1d1d1d", acc: "#000000"}, black: {bg: "#000000", fg: "#ffffff", sub: "#bbbbbb", acc: "#ff5a1f"}};
 const FONTS = {system: '-apple-system, system-ui, "Segoe UI", Roboto, sans-serif', mono: 'ui-monospace, Menlo, Consolas, "Roboto Mono", monospace', condensed: '"Arial Narrow", "Roboto Condensed", "Helvetica Neue", sans-serif-condensed, sans-serif', serif: 'Georgia, "Times New Roman", serif'};
 function stampLines(P, st = S.stamp){
@@ -430,20 +381,18 @@ function stampLines(P, st = S.stamp){
     if (k === "time") t = P.src === "camera" ? fmtT(P.at, st) : "Added " + fmtT(P.at, st);
     else if (k === "job") t = P.job.name || "";
     else if (k.startsWith("f:")){ const f = (P.job.fields || []).find(x => x.id === k.slice(2)); if (f && f.v) t = lab(f.label, f.v); }
-    else if (k === "stage") t = P.stage ? lab("Stage", P.stage) : "";
-    else if (k === "shot") t = P.shot ? lab("Shot", P.shot) : "";
     else if (k === "note") t = P.note || "";
-    else if (k === "gps") t = P.gps && P.gps.lat != null ? `GPS ${ll(P.gps)} ±${dist(P.gps.acc)}` : P.gps && P.gps.err ? "GPS: none (" + P.gps.err.toLowerCase() + ")" : "";
+    else if (k === "gps") t = P.gps && P.gps.lat != null ? `GPS ${ll(P.gps)} ±${dist(P.gps.acc)}` : P.src === "camera" && P.gps && P.gps.err ? "GPS: none (" + P.gps.err.toLowerCase() + ")" : "";
     else if (k === "tech") t = P.tech.name ? "By " + P.tech.name : "";
     else if (k === "company") t = P.tech.company || "";
     else if (k === "phone") t = P.tech.phone || "";
     else if (k === "lic") t = P.tech.lic ? lab("License", P.tech.lic) : "";
     else if (k === "custom") t = st.custom || "";
-    else if (k === "seq") t = "Proof " + proofNo(P.seq) + " · " + (S.app.title || APP);
+    else if (k === "seq") t = "Photo " + P.seq + " · " + (S.app.title || APP);
     if (t) out.push({k, t, small: ["tech", "company", "phone", "lic", "seq", "gps"].includes(k), big: k === "time"});
   }
   /* honesty lines: these can't be turned off */
-  const warn = [P.src === "gallery" ? "From the gallery · photo dated " + (P.taken ? fmtT(P.taken, st) : "unknown (no date in the file)") : P.src === "markup" ? `Marked-up copy of proof ${proofNo(P.of)} (the original is kept)` : P.exif === false ? "No photo date in the file: time is when it reached the app" : "",
+  const warn = [P.src === "gallery" ? "Picked from the phone · date taken " + (P.taken ? fmtT(P.taken, st) : "unknown") : P.exif === false ? "No date in the photo. Time shown is when it was saved." : "",
     P.clock ? "Clock check: " + P.clock : ""].filter(Boolean);
   const i = out.length && out[0].k === "time" ? 1 : 0; out.splice(i, 0, ...warn.map(t => ({k: "warn", t, warn: true})));
   return out;
@@ -455,7 +404,7 @@ function wrap(m, t, max){
   return out.flatMap(l => { if (m.measureText(l).width <= max) return [l]; const r = []; let s = ""; for (const ch of l){ if (s && m.measureText(s + ch).width > max){ r.push(s); s = ch; } else s += ch; } if (s) r.push(s); return r; });
 }
 function stampLayout(w, lines, st, logo){
-  const C = st.look === "custom" ? st.colors : LOOKS[st.look] || LOOKS.dark, F = FONTS[st.font] || FONTS.system;
+  const C = st.look === "custom" ? st.colors : LOOKS[st.look] || LOOKS.sunset, F = FONTS[st.font] || FONTS.system;
   const fs = Math.max(13, Math.round(w / 38 * ({s: 0.75, m: 1, l: 1.3, xl: 1.65}[st.size] || 1))), pd = Math.round(fs * 0.8), bar = Math.max(4, Math.round(fs / 4));
   const lw = logo ? Math.round(fs * 3.4) : 0, m = document.createElement("canvas").getContext("2d"), rows = [];
   const maxW = w - pd * 2 - bar - (lw ? lw + pd : 0);
@@ -490,14 +439,14 @@ function thumbOf(src, side = 360){
 const MAXPX = 15.5e6;   /* iPhone Safari can't draw a canvas past about 16.7 million pixels */
 async function renderStamped(img, lines, max, q, st = S.stamp){
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, logo = await getLogo(st);
-  let k = Math.min(1, max / Math.max(iw, ih)), W = 1, H = 1, band = null, over = false;
-  for (let t = 0; t < 8; t++){ W = Math.max(1, Math.round(iw * k)); H = Math.max(1, Math.round(ih * k));
-    band = lines.length ? stampLayout(W, lines, st, logo) : null; over = !!band && st.pos !== "below" && band.h < H * 0.5;
-    const area = W * (H + (band && !over ? band.h : 0)); if (area <= MAXPX) break; k *= Math.sqrt(MAXPX / area) * 0.97; }
-  const c = document.createElement("canvas"); c.width = W; c.height = H + (band && !over ? band.h : 0);
-  const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, W, c.height); x.drawImage(img, 0, 0, W, H);
-  if (band) stampDraw(x, W, over ? (st.pos === "top" ? 0 : H - band.h) : H, band, over, st, logo);
-  try { const blob = await toBlob(c, q); return {blob, w: c.width, h: c.height, thumb: thumbOf(c)}; } finally { freeC(c); }
+  let k = Math.min(1, max / Math.max(iw, ih)), W = 1, H = 1, CW = 1, band = null, over = false;
+  for (let t = 0; t < 8; t++){ W = Math.max(1, Math.round(iw * k)); H = Math.max(1, Math.round(ih * k)); CW = lines.length ? Math.max(W, 640) : W;
+    band = lines.length ? stampLayout(CW, lines, st, logo) : null; over = !!band && st.pos !== "below" && band.h < H * 0.5 && CW === W;
+    const area = CW * (H + (band && !over ? band.h : 0)); if (area <= MAXPX) break; k *= Math.sqrt(MAXPX / area) * 0.97; }
+  const c = document.createElement("canvas"); c.width = CW; c.height = H + (band && !over ? band.h : 0);
+  const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, CW, c.height); x.drawImage(img, Math.floor((CW - W) / 2), 0, W, H);
+  if (band) stampDraw(x, CW, over ? (st.pos === "top" ? 0 : H - band.h) : H, band, over, st, logo);
+  try { const blob = await toBlob(c, q); return {blob, w: c.width, h: c.height, ih: H, over, thumb: thumbOf(c)}; } finally { freeC(c); }
 }
 
 /* ---------------- taking a proof photo ---------------- */
@@ -513,12 +462,12 @@ async function onFiles(files, src){
   const j = job(ctx.job) || await unsorted();
   let geo = null;
   const skippable = p => Promise.race([p, new Promise(r => { UI.skip = () => r({err: "Skipped"}); })]).finally(() => { UI.skip = null; });
-  if (S.photo.gps){ busy("Getting location…", true); geo = await skippable(geoP || getGeo()); geoP = null;
+  if (S.photo.gps && src === "camera"){ busy("Getting location…", true); geo = await skippable(geoP || getGeo()); geoP = null;
     if (geo.at && Date.now() - geo.at > 120000) geo = await skippable(getGeo()); }
-  let made = 0, last = null;
+  let made = 0;
   for (let i = 0; i < files.length; i++){
     busy(files.length > 1 ? `Stamping ${i + 1} of ${files.length}…` : "Stamping…");
-    try { last = await queue(() => addPhoto(files[i], src, j, ctx, geo, arrived)); made++; }
+    try { await queue(() => addPhoto(files[i], src, j, ctx, geo, arrived)); made++; }
     catch(e){ toast("Couldn't save a photo: " + (e && e.message || "the phone may be out of space"), 5000); }
   }
   busy("");
@@ -526,16 +475,17 @@ async function onFiles(files, src){
     if (ctx.note !== undefined && S.photo.clearNote) UI.next[j.id] = "";
     j.t = Date.now(); saveJobs();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    const g = geo && geo.lat != null ? ` · GPS ±${dist(geo.acc)}` : S.photo.gps ? " · no GPS" : "";
-    toast(made > 1 ? `Saved ${made} proof photos${g}` : `Saved proof ${proofNo(last.seq)}${g}`, 2800);
-    if (S.photo.after === "open" && made === 1 && last) go("photo-" + last.id); else render();
+    const g = src === "camera" && S.photo.gps && !(geo && geo.lat != null) ? " (no location)" : "";
+    toast((made > 1 ? `Saved ${made} photos` : "Photo saved") + g, 2400);
+    render();
   }
 }
 async function addPhoto(file, src, j, ctx, geo, arrived){
+  if (!job(j.id)) j = await unsorted();   /* the job was deleted while this photo was on its way */
+  if (!file.size) throw new Error("that file is empty");
   /* camera: from the camera button, and its own date (if it has one) is within 10 minutes. Gallery dates come only from the
      photo's own EXIF date: a file's "modified" time is often just the moment it was picked, so it's never used as the photo date */
   const ex = await exifTime(file), cam = src === "camera" && (!ex || Math.abs(arrived - ex) < 10 * 60e3);
-  const stg = j.stages.find(s => s.id === ctx.stage), shot = stg && stg.shots.find(x => x.id === ctx.shot);
   const orig = await file.arrayBuffer(), tz = (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "";
   const clock = [];
   if (CLK && arrived < CLK.at - 60e3) clock.push("phone clock changed since the last photo (that one was " + fmtT(CLK.at) + ")");
@@ -543,62 +493,35 @@ async function addPhoto(file, src, j, ctx, geo, arrived){
   const P = {app: APP, v: 1, seq: SEQ + 1, at: cam && ex ? ex : arrived, added: arrived, tz,
     src: cam ? "camera" : "gallery", taken: cam ? null : ex || null, exif: !!ex, fileTime: +file.lastModified || null, clock: clock.join("; ") || undefined,
     job: {id: j.id, name: j.name, fields: S.fields.map(f => ({id: f.id, label: f.label, v: j.vals[f.id] || ""})).filter(f => f.v)},
-    stage: stg ? stg.name : "", shot: shot ? shot.t : "", note: (ctx.note || "").trim(),
+    note: (ctx.note || "").trim(),
     tech: {name: S.me.name, company: S.me.company, phone: S.me.phone, lic: S.me.lic},
-    gps: !S.photo.gps ? {err: "Location is off in settings"} : geo || {err: "No GPS fix"}, orig: await sha(orig), origType: file.type || ""};
+    gps: src !== "camera" ? {err: "not recorded for photos picked from the phone"} : !S.photo.gps ? {err: "Location is off in settings"} : geo || {err: "No GPS fix"}, orig: await sha(orig), origType: file.type || ""};
   let out = null, img = null;
   const url = URL.createObjectURL(file);
-  try { img = await loadImg(url); } catch(e){ P.unstamped = "This phone couldn't open this kind of picture to stamp it (often HEIC on Android), so it was saved exactly as it came."; }
-  if (img){ const lines = stampLines(P); P.lines = lines.map(l => l.t);
+  try { img = await loadImg(url); } catch(e){ if (!/hei[cf]/i.test(file.type || "") && !/\.hei[cf]$/i.test(file.name || "")){ URL.revokeObjectURL(url); throw new Error("that file isn't a picture this phone can open"); } P.unstamped = "This phone couldn't open this kind of picture to stamp it (often HEIC on Android), so it was saved exactly as it came."; }
+  if (img){ const lines = stampLines(P); P.lines = lines.map(l => l.t); P.lk = lines.map(l => ({k: l.k, t: l.t, small: !!l.small, big: !!l.big, warn: !!l.warn}));
     for (const mx of [S.photo.max, 1600]){ try { out = await renderStamped(img, lines, mx, S.photo.q); break; } catch(e){ /* try smaller */ } }
     if (!out) P.unstamped = "The phone ran out of drawing memory for the stamp, even at a smaller size, so the photo was saved exactly as it came."; }
   URL.revokeObjectURL(url);
   const unstamped = !out;
   if (unstamped){ out = {blob: new Blob([orig], {type: file.type || "image/jpeg"}), w: 0, h: 0, thumb: ""}; P.lines = []; }
   const data = await out.blob.arrayBuffer();
-  P.w = out.w; P.h = out.h; P.img = await sha(data); P.type = unstamped ? P.origType || "image/jpeg" : "image/jpeg";
+  const keep = !unstamped && (S.photo.keepOrig || !!out.over);   /* a stamp on top of the picture: keep the clean one so the job info can be updated later */
+  P.w = out.w; P.h = out.h; P.ih = unstamped || out.over ? 0 : out.ih; P.kept = keep; P.img = await sha(data); P.type = unstamped ? P.origType || "image/jpeg" : "image/jpeg";
   P.size = data.byteLength;
   P.rh = await sha(canon(P));
-  const ph = {id: uid(), job: j.id, stage: ctx.stage || "", shot: ctx.shot || "", note: P.note, seq: P.seq, at: P.at, rec: P};
+  const ph = {id: uid(), job: j.id, note: P.note, seq: P.seq, at: P.at, rec: P};
   const e = await makeLog("photo", {seq: P.seq, img: P.img, rh: P.rh, job: j.id});
-  await dbMulti([["blobs", {id: ph.id, data, orig: S.photo.keepOrig && !unstamped ? orig : null}], ["thumbs", {id: ph.id, t: out.thumb}], ["photos", ph], ["log", e], metaOp(e, P.seq), ["kv", {at: Math.max(arrived, CLK ? CLK.at : 0), tz}, "clock"]]);
-  SEQ = P.seq; LOGN = e.n; HEAD = e.h; CLK = {at: Math.max(arrived, CLK ? CLK.at : 0), tz}; THUMB.set(ph.id, out.thumb); PH.push(ph);
+  await dbMulti([["blobs", {id: ph.id, data, orig: keep ? orig : null}], ["thumbs", {id: ph.id, t: out.thumb}], ["photos", ph], ["log", e], metaOp(e, P.seq), ["kv", {at: arrived, tz}, "clock"]]);
+  SEQ = P.seq; LOGN = e.n; HEAD = e.h; CLK = {at: arrived, tz}; THUMB.set(ph.id, out.thumb); PH.push(ph);
   return ph;
 }
 async function unsorted(){
-  let u = JOBS.find(j => j.unsorted && !j.done);
-  if (!u){ const t = S.templates.find(x => x.id === "gen") || S.templates[0];
-    u = tidyJob({id: uid(), name: "Quick photos " + today(), tpl: t.id, stages: clone(t.stages), unsorted: true}); JOBS.unshift(u); await saveJobs(); }
+  let u = JOBS.find(j => j.unsorted);
+  if (!u){ u = tidyJob({id: uid(), name: "Loose photos", unsorted: true}); JOBS.unshift(u); await saveJobs(); }
   return u;
 }
 
-/* ---------------- checking a record ---------------- */
-async function checkPhoto(ph, data){
-  const r = {img: false, rec: false};
-  if (data) r.img = await sha(data) === ph.rec.img;
-  const c = Object.assign({}, ph.rec); delete c.rh; r.rec = await sha(canon(c)) === ph.rec.rh;
-  return r;
-}
-async function checkAll(){
-  busy("Checking every record…");
-  try {
-    const L = (await db.all("log")).sort((a, b) => a.n - b.n); let prev = "", bad = [], n = 0;
-    for (const e of L){ const c = Object.assign({}, e); delete c.h; const h = await sha(canon(c));
-      if (e.prev !== prev) bad.push(`Entry ${e.n}: the chain is broken before it (an entry is missing or out of order).`);
-      if (h !== e.h) bad.push(`Entry ${e.n}: it was changed after it was written.`);
-      prev = e.h; n++; }
-    if (L.length && L[L.length - 1].h !== HEAD) bad.push("The newest entry doesn't match the saved chain head.");
-    let pn = 0;
-    for (const p of PH){ const b = await db.get("blobs", p.id); const r = await checkPhoto(p, b && b.data); pn++; if (pn % 5 === 0) busy(`Checking photo ${pn} of ${PH.length}…`);
-      if (!b) bad.push(`Proof ${proofNo(p.seq)}: its picture is missing.`); else if (!r.img) bad.push(`Proof ${proofNo(p.seq)}: the picture doesn't match its fingerprint.`);
-      if (!r.rec) bad.push(`Proof ${proofNo(p.seq)}: its record was changed.`);
-      if (!L.some(e => e.kind === "photo" && e.rh === p.rec.rh)) bad.push(`Proof ${proofNo(p.seq)}: it isn't in the log.`); }
-    busy("");
-    await dlg(bad.length ? "Problems found" : "All records check out",
-      bad.length ? `<p class="no">${bad.length} problem${bad.length > 1 ? "s" : ""}:</p><ul>${bad.slice(0, 40).map(b => `<li>${esc(b)}</li>`).join("")}</ul>`
-        : `<p class="ok">${n} log entries and ${pn} photos checked. Everything matches what the app wrote.</p><p class="sub">This catches mistakes and casual edits. It can't stop someone who knows how and rebuilds the whole log on purpose: for anything that could end up in a dispute, send the job's proof code (or the zip) to the office or GC the same day.</p>`, [{t: "OK", pri: true}]);
-  } catch(e){ busy(""); toast("Couldn't check: " + e.message); }
-}
 
 /* ---------------- files: save, share, zip ---------------- */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -638,7 +561,7 @@ async function zipRead(file, en){
   if (en.meth === 0) return new Uint8Array(await raw.arrayBuffer());
   if (en.meth === 8){ if (!window.DecompressionStream) throw new Error("This zip was re-packed with compression, and this browser can't unpack it. Use the original zip.");
     return new Uint8Array(await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); }
-  throw new Error("This zip uses a packing method Field Proof can't read.");
+  throw new Error("This zip uses a packing method Proofin Cam can't read.");
 }
 const zipText = async (file, en) => new TextDecoder().decode(await zipRead(file, en));
 const canShare = f => { try { return !!(navigator.canShare && navigator.canShare({files: f})); } catch(e){ return false; } };
@@ -658,14 +581,14 @@ async function sendOut(blob, name, title, prefer){
 /* big files: build first, then a fresh tap sends it (iPhone only allows the share sheet right after a tap) */
 async function readySend(blob, name, title){
   const r = await dlg("Ready", `<p><b>${esc(name)}</b><br><span class="sub">${kb(blob.size)}</span></p>${blob.size > 25e6 ? `<p class="sub">Too big for a text or most email. Use AirDrop, or Save to Files and then Google Drive, OneDrive or iCloud.</p>` : ""}`,
-    [{t: "Cancel"}, {t: IOS ? "Send or Save to Files" : "Send or save", pri: true}]);
+    [{t: "Cancel"}, {t: "Send or save", pri: true}]);
   return r.b === 1 ? sendOut(blob, name, title) : false;
 }
 const clean = s => String(s || "").normalize("NFKD").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
 function fileName(ph, ext = "jpg"){
-  const r = ph.rec, d = new Date(r.at), j = job(ph.job), stg = j && j.stages.find(s => s.id === ph.stage), shot = stg && stg.shots.find(x => x.id === ph.shot);
-  const map = {job: clean(j ? j.name : r.job.name), stage: clean(stg ? stg.name : r.stage), shot: clean(shot ? shot.t : r.shot), date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-    time: `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`, seq: pad(r.seq, 4), tech: clean(r.tech.name)};
+  const r = ph.rec, d = new Date(r.at), j = job(ph.job);
+  const map = {job: clean(j ? j.name : r.job.name), date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    time: `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`, seq: pad(r.seq, 4), tech: clean(r.tech.name), note: clean(ph.note)};
   let n = (S.files.pattern || "{seq}").replace(/\{(\w+)\}/g, (m, k) => k in map ? map[k] : "").replace(/_+/g, "_").replace(/^[_-]+|[_-]+$/g, "");
   if (!n.includes(map.seq)) n += "_" + map.seq;
   return n + "." + ext;
@@ -679,64 +602,37 @@ async function sharePhotos(list){
     for (const f of files){ download(f, f.name); await sleep(350); } toast(`Saved ${files.length} photo${files.length > 1 ? "s" : ""} to Downloads`);
   } catch(e){ busy(""); toast(e.message); }
 }
-const b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 
-/* ---------------- the report: one page per job; shows on screen, prints to PDF, saves as one file or inside the zip ---------------- */
-async function reportHTML(j, list, mode){   /* mode: "screen" (object URLs), "file" (pictures inside), "zip" (pictures beside it) */
-  const R = S.report, by = S.me.name ? esc(S.me.name) + (S.me.company ? ", " + esc(S.me.company) : "") : "";
-  const logs = R.log ? (await db.all("log")).filter(e => e.job === j.id && e.kind !== "photo").sort((a, b) => a.n - b.n) : [];
-  const pics = [];
-  for (const p of list){ let src = "";
-    if (mode === "screen") src = await urlOf(p);
-    else if (mode === "zip") src = "photos/" + fileName(p, extOf(p.rec.type));
-    else { const b = await db.get("blobs", p.id); if (b){ let data = new Uint8Array(b.data), type = p.rec.type || "image/jpeg";
-      if (R.small && p.rec.w > 1600){ const img = await loadImg(URL.createObjectURL(new Blob([data], {type}))); const c = document.createElement("canvas"), k = 1600 / Math.max(img.width, img.height); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); data = new Uint8Array(await (await toBlob(c, 0.85)).arrayBuffer()); type = "image/jpeg"; freeC(c); }
-      src = `data:${type};base64,${b64(data)}`; } }
-    pics.push({p, src}); }
-  const stg = id => j.stages.find(s => s.id === id), shotT = p => { const s = stg(p.stage), x = s && s.shots.find(y => y.id === p.shot); return x ? x.t : p.rec.shot; };
-  const sum = j.stages.map(s => { const done = s.shots.filter(x => list.some(p => p.shot === x.id)); return {s, done, miss: s.shots.filter(x => !done.includes(x)), n: list.filter(p => p.stage === s.id).length}; });
-  const fields = S.fields.map(f => [f.label, j.vals[f.id]]).filter(x => x[1]);
-  const cap = p => { const r = p.rec, g = r.gps || {}, notes = [];
-    if (r.src === "gallery") notes.push("From the gallery" + (r.taken ? ", photo dated " + esc(fmtT(r.taken)) : ""));
-    if (r.src === "markup") notes.push("Marked-up copy of proof " + proofNo(r.of));
-    if (r.unstamped) notes.push("Saved without a stamp");
-    return `<p><b>Proof ${proofNo(r.seq)}</b> · ${esc(fmtT(r.at))}${(stg(p.stage) || {}).name ? " · " + esc(stg(p.stage).name) : ""}${shotT(p) ? " · " + esc(shotT(p)) : ""}</p>`
-      + (R.notes && p.note ? `<p>${esc(p.note)}</p>` : "") + (notes.length ? `<p><small>${notes.join(" · ")}</small></p>` : "")
-      + (R.gps && g.lat != null ? `<p><small>GPS ${esc(ll(g))} ±${esc(dist(g.acc))} · <a href="${mapUrl(g)}">map</a></small></p>` : "")
-      + (r.tech.name ? `<p><small>By ${esc(r.tech.name)}</small></p>` : "")
-      + (R.fp ? `<p><small>Photo fingerprint (SHA-256): <span class="mono">${esc(r.img)}</span></small></p>` : ""); };
-  const grid = R.per > 1 ? `display:grid;grid-template-columns:repeat(${R.per},minmax(0,1fr));gap:12px` : "";
-  const body = `<h1>${esc(R.title || "Photo proof report")}</h1>
-<p><b>${esc(j.name)}</b>${by ? " · " + by : ""}</p>${R.fields && fields.length ? `<table>${fields.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join("")}</table>` : ""}
-<p><small>Made ${esc(fmtT(Date.now()))} with ${esc(S.app.title || APP)} ${VER}. ${list.length} photo${list.length === 1 ? "" : "s"}.</small></p>
-${R.missing ? `<h2>Checklist</h2><table><tr><th>Stage</th><th>Photos</th><th>Shots done</th><th>Still needed</th></tr>${sum.map(x => `<tr><td>${esc(x.s.name)}</td><td>${x.n}</td><td>${x.done.length} of ${x.s.shots.length}</td><td>${x.miss.map(m => esc(m.t)).join("<br>") || "—"}</td></tr>`).join("")}</table>` : ""}
-${[...j.stages.map(s => ({id: s.id, name: s.name})), {id: "", name: "Not in a stage"}].map(s => { const ps = pics.filter(x => (x.p.stage || "") === s.id || (s.id === "" && !stg(x.p.stage))); if (!ps.length) return "";
-  return `<h2>${esc(s.name)}</h2><div style="${grid}">${ps.map(x => `<div class="ph">${x.src ? `<img src="${x.src}" alt="Proof ${proofNo(x.p.rec.seq)}">` : "<p>(picture missing)</p>"}${cap(x.p)}</div>`).join("")}</div>`; }).join("")}
-${logs.length ? `<h2>Changes after the photos were taken</h2><table>${logs.map(e => `<tr><td>${esc(fmtS(e.at))}</td><td>${esc(logText(e))}</td></tr>`).join("")}</table>` : ""}
-${R.fp ? `<h2>How to check these photos</h2><p><small>Each photo has a SHA-256 fingerprint made the moment it was stamped. If even one pixel changes, the fingerprint changes. Open ${esc(S.app.title || APP)}, tap the shield, and pick the photo files or the zip: it says if each one is unchanged. On a computer: <span class="mono">sha256sum</span> (Mac/Linux) or <span class="mono">certutil -hashfile photo.jpg SHA256</span> (Windows). Photos sent through a text or chat app are often shrunk, which changes the fingerprint: send the zip or the original files. A matching fingerprint shows the photo is unchanged since it was exported; it can't prove the phone's clock or GPS were right.</small></p>` : ""}`;
-  if (mode === "screen") return body;
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(R.title || "Photo proof report")} · ${esc(j.name)}</title>
-<style>body{font:15px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#111;background:#fff;max-width:900px;margin:0 auto;padding:16px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:22px 0 6px;border-bottom:2px solid #111}
-.ph{break-inside:avoid;margin:12px 0;border-top:1px solid #ccc;padding-top:8px}.ph img{max-width:100%;display:block;border:1px solid #ccc}p{margin:3px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
-td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}small{color:#444}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}</style></head><body>${body}</body></html>`;
-}
-const logText = e => ({trash: `Proof ${proofNo(e.seq)} moved to the trash`, restore: `Proof ${proofNo(e.seq)} restored from the trash`, delete: `Proof ${proofNo(e.seq)} deleted for good`,
-  move: `Proof ${proofNo(e.seq)} re-filed: ${e.what || ""}`, photo: `Proof ${proofNo(e.seq)} taken`, jobdel: `Job deleted: ${e.name || ""}`, restored: "Restored from a backup"}[e.kind] || e.kind);
-async function jobZip(j, list){
-  busy("Packing the zip…");
+
+/* ---------------- job info changed: put the new name and boxes on the photos already taken ----------------
+   Only the job part of the stamp changes. The time, place, note and name stay as they were, and the old fingerprint is kept in "was" and in the log. */
+const stampedJob = j => ({id: j.id, name: j.name, fields: S.fields.map(f => ({id: f.id, label: f.label, v: j.vals[f.id] || ""})).filter(f => f.v)});
+const jobKey = J => JSON.stringify([J.name || "", (J.fields || []).map(f => [f.id, f.label, f.v])]);
+const behind = (p, j) => jobKey(p.rec.job || {}) !== jobKey(stampedJob(j));
+const canRestamp = p => !p.rec.unstamped && Array.isArray(p.rec.lk) && (p.rec.ih > 0 || !!p.rec.kept);
+async function restamp(p, j){
+  const b = await db.get("blobs", p.id); if (!b) throw new Error("The picture is missing.");
+  const r0 = p.rec, url = URL.createObjectURL(new Blob([b.orig || b.data], {type: b.orig ? r0.origType || "image/jpeg" : "image/jpeg"}));
+  let img; try { img = await loadImg(url); } finally { URL.revokeObjectURL(url); }
+  let base = img, c = null, orig = b.orig || null;
+  if (!b.orig){ c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = Math.min(r0.ih, img.naturalHeight); c.getContext("2d").drawImage(img, 0, 0); base = c; }
   try {
-    const files = [], sums = [], recs = [];
-    for (const p of list){ const b = await db.get("blobs", p.id); if (!b) continue; const nm = "photos/" + fileName(p, extOf(p.rec.type));
-      files.push({name: nm, data: b.data, date: p.rec.at}); sums.push(`${p.rec.img}  ${nm}`); recs.push(p.rec);
-      if (b.orig){ const on = "originals/" + fileName(p, extOf(p.rec.origType)); files.push({name: on, data: b.orig, date: p.rec.at}); sums.push(`${p.rec.orig}  ${on}`); } }
-    const all = (await db.all("log")).sort((a, b) => a.n - b.n), L = all.filter(e => recs.some(r => r.rh === e.rh) || e.job === j.id);
-    files.push({name: "report.html", data: await reportHTML(j, list, "zip")});
-    files.push({name: "record.json", data: JSON.stringify({app: APP, version: VER, made: Date.now(), job: {name: j.name, fields: S.fields.map(f => ({label: f.label, v: j.vals[f.id] || ""})).filter(f => f.v)}, records: recs, log: L, head: HEAD, chain: all.map(e => ({n: e.n, prev: e.prev, h: e.h}))}, null, 1)});
-    files.push({name: "fingerprints.sha256", data: sums.join("\n") + "\n"});
-    files.push({name: "READ ME.txt", data: `${S.app.title || APP} export: ${j.name}\r\nMade ${fmtT(Date.now())}\r\n\r\nphotos/          the stamped proof photos\r\n${files.some(f => f.name.startsWith("originals/")) ? "originals/       the photos as they came from the camera\r\n" : ""}report.html      open in any browser; print it to make a PDF\r\nrecord.json      every photo's record: time, place, job, who, fingerprints\r\nfingerprints.sha256  SHA-256 of every photo (check with: sha256sum -c fingerprints.sha256)\r\n\r\nTo check everything at once: open ${S.app.title || APP}, tap the shield, pick this zip.\r\n`});
-    const blob = zipBlob(files); busy("");
-    return {blob, name: `${clean(j.name) || "job"}_${today()}.zip`};
-  } catch(e){ busy(""); throw e; }
+    const P = Object.assign(clone(r0), {job: stampedJob(j), edited: Date.now(), was: (Array.isArray(r0.was) ? r0.was : []).concat([r0.img]).slice(-20)});
+    delete P.rh;
+    const isJ = k => k === "job" || k.startsWith("f:"), fresh = stampLines(P).filter(l => isJ(l.k)), lines = []; let put = false;
+    for (const o of r0.lk){ if (isJ(o.k)){ if (!put){ lines.push(...fresh); put = true; } } else lines.push(o); }
+    if (!put){ let at = 0; while (at < lines.length && (lines[at].k === "time" || lines[at].k === "warn")) at++; lines.splice(at, 0, ...fresh); }
+    P.lk = lines.map(l => ({k: l.k, t: l.t, small: !!l.small, big: !!l.big, warn: !!l.warn}));
+    const out = await renderStamped(base, lines, b.orig ? S.photo.max : Math.max(base.width, base.height), S.photo.q);
+    if (!orig && out.over) orig = await (await toBlob(c, 0.92)).arrayBuffer();   /* a stamp on top of the picture: keep the clean picture so it can be updated again */
+    const data = await out.blob.arrayBuffer();
+    P.lines = lines.map(l => l.t); P.w = out.w; P.h = out.h; P.ih = out.over ? 0 : out.ih; P.kept = !!orig; P.img = await sha(data); P.size = data.byteLength; P.type = "image/jpeg";
+    if (b.orig) P.origType = r0.origType; else if (orig) P.origType = "image/jpeg";
+    P.rh = await sha(canon(P));
+    const np = Object.assign({}, p, {rec: P}), e = await makeLog("restamp", {seq: P.seq, img: P.img, rh: P.rh, was: r0.img, job: j.id});
+    await dbMulti([["blobs", {id: p.id, data, orig}], ["thumbs", {id: p.id, t: out.thumb}], ["photos", np], ["log", e], metaOp(e)]);
+    LOGN = e.n; HEAD = e.h; p.rec = P; THUMB.set(p.id, out.thumb);
+  } finally { freeC(c); }
 }
 
 /* ---------------- object URLs for full-size pictures (freed when the view changes) ---------------- */
@@ -749,133 +645,85 @@ async function fillThumbs(){
 }
 const freeUrls = () => { for (const u of UI.urls.values()) URL.revokeObjectURL(u); UI.urls.clear(); };
 
-/* ---------------- views ---------------- */
+/* ---------------- views: jobs, one job, one photo, settings, recently deleted ---------------- */
 let route = "jobs", rid = "";
 function go(h){ if (location.hash.slice(1) === h) render(); else location.hash = h; }
-window.addEventListener("hashchange", () => { UI.sel = null; render(); window.scrollTo(0, 0); });
-function parse(){ const h = location.hash.slice(1), m = /^(job|photo|report|edit)-(.+)$/.exec(h);
-  if (m){ route = m[1]; rid = m[2]; } else { route = ["settings", "verify", "trash"].includes(h) ? h : "jobs"; rid = ""; } }
+window.addEventListener("hashchange", () => { if (jobT){ clearTimeout(jobT); jobT = 0; saveJobs(); } render(); window.scrollTo(0, 0); });
+window.addEventListener("pagehide", () => { if (jobT){ clearTimeout(jobT); jobT = 0; saveJobs(); } });
+function parse(){ const h = location.hash.slice(1), m = /^(job|photo)-(.+)$/.exec(h);
+  if (m){ route = m[1]; rid = m[2]; } else { route = ["settings", "trash"].includes(h) ? h : "jobs"; rid = ""; } }
 const app = () => $("#app");
 async function render(){
   parse(); freeUrls(); applyLook(); setTimeout(fillThumbs, 0);
-  const back = $("#back"); back.hidden = route === "jobs"; $("#dock") && $("#dock").remove();
+  const back = $("#back"); back.hidden = route === "jobs"; $("#setbtn").hidden = route === "settings";
+  if (route === "jobs") UI.next = {};   /* a note typed for one visit never rides along to a later photo */ $("#dock") && $("#dock").remove();
   try {
     if (route === "job" && job(rid)) return viewJob(job(rid));
-    if (route === "edit" && job(rid)) return viewEdit(job(rid));
-    if (route === "report" && job(rid)) return await viewReport(job(rid));
-    if (route === "photo"){ const p = PH.find(x => x.id === rid); if (p) return await viewPhoto(p); }
+    if (route === "photo"){ const p = PH.find(x => x.id === rid && !x.trash); if (p) return await viewPhoto(p); }
     if (route === "settings") return viewSettings();
-    if (route === "verify") return viewVerify();
     if (route === "trash") return viewTrash();
     route = "jobs"; back.hidden = true; viewJobs();
   } catch(e){ app().innerHTML = `<p class="no">Something went wrong: ${esc(e.message)}</p><p><button class="btn" type="button" data-go="">Back to jobs</button></p>`; }
 }
 const setTitle = t => { $("#ttl").textContent = t; document.title = t === (S.app.title || APP) ? t : t + " · " + (S.app.title || APP); };
 function dock(html){ const d = document.createElement("div"); d.className = "dock"; d.id = "dock"; d.innerHTML = html; document.body.appendChild(d); }
-function shotStats(j, list = jobPhotos(j.id)){ let all = 0, done = 0; for (const s of j.stages) for (const x of s.shots){ all++; if (list.some(p => p.shot === x.id)) done++; } return {all, done}; }
+const firstVal = j => { const f = S.fields.find(x => j.vals[x.id]); return f ? j.vals[f.id] : ""; };
 
 function viewJobs(){
+  if (JOBS.length <= 6) UI.q = "";
   setTitle(S.app.title || APP);
   const since = live().filter(p => p.at > LASTBK).length, nag = since && (!LASTBK ? since >= 10 : Date.now() - LASTBK > 14 * 864e5 || since >= 50);
-  app().innerHTML = `${stale ? `<div class="note warn"><b>Field Proof was updated in another tab.</b> Reload this page before taking photos. <button class="btn sm" type="button" data-a="reload">Reload</button></div>` : ""}
-${memOnly ? `<div class="note warn"><b>This browser won't let Field Proof save.</b> Photos last only until this page closes. Send a zip before you leave, or open it in Safari or Chrome (not a private tab).</div>` : ""}
-${IOS && !HOME() && !memOnly ? `<div class="note warn"><b>You're in Safari, not the home-screen app.</b> Photos kept here can be wiped after 7 days without a visit, and they won't move to the home-screen app. Tap Share, then Add to Home Screen, and use it from there.</div>` : ""}
-${!S.me.name ? `<div class="note"><b>Welcome.</b> Everything stays on this phone: no account, no ads, nothing uploaded. Your proof photos live in this app, not in your Photos app: to put one there, open it and tap Send or save, then Save Image. <a href="#settings">Add your name in Settings</a> so it prints on your photos.</div>` : ""}
-${nag ? `<div class="note"><b>Time for a backup.</b> ${since} photo${since > 1 ? "s" : ""} ${LASTBK ? "since the last one" : "and no backup yet"}. If this phone breaks, they're gone. <button class="btn sm" type="button" data-a="backup">Back up now</button></div>` : ""}
-<div class="row"><input type="search" id="q" placeholder="Search jobs" value="${esc(UI.q)}" aria-label="Search jobs" class="grow" style="flex:1 1 180px"><button class="btn pri" type="button" data-a="newjob">${ICON.plus}New job</button></div>
-<div class="seg" role="group" aria-label="Show">${[["open", "Open"], ["done", "Done"], ["all", "All"]].map(([k, t]) => `<button type="button" data-filter="${k}" aria-pressed="${UI.filter === k}">${t}</button>`).join("")}</div>
+  app().innerHTML = `${stale ? `<div class="note warn"><b>Proofin Cam is open somewhere else</b> (another tab or window). Close that one, then tap Reload. <button class="btn sm" type="button" data-a="reload">Reload</button></div>` : ""}
+${memOnly ? `<div class="note warn"><b>This browser won't let Proofin Cam save.</b> Photos last only until this page closes. Open it in Safari or Chrome, not a private tab.</div>` : ""}
+${IOS && !HOME() && !memOnly ? `<div class="note warn"><b>Add this to your home screen first.</b> Tap Share, then Add to Home Screen, and open it from there. Photos kept in a Safari tab can get wiped.</div>` : ""}
+${!S.me.name && !JOBS.length ? `<div class="note"><b>Welcome.</b> Make a job, then take photos. Each photo gets stamped with the date, time and place. Everything stays on this phone. <a href="#settings">Put your name on your photos</a></div>` : ""}
+${nag ? `<div class="note"><b>Time for a backup.</b> ${since} photo${since > 1 ? "s" : ""} ${LASTBK ? "since the last one" : "and no backup yet"}. <button class="btn sm" type="button" data-a="backup">Back up now</button></div>` : ""}
+${JOBS.length > 6 ? `<input type="search" id="q" placeholder="Find a job" value="${esc(UI.q)}" aria-label="Find a job">` : ""}
 <div class="cards" id="jcards">${jobCards()}</div>`;
-  dock(`<button class="btn pri" type="button" data-a="quick">${ICON.cam}Quick proof photo</button>`);
+  dock(`<button class="btn pri" type="button" data-a="newjob">${ICON.plus}New job</button>`);
 }
 function jobCards(){
-  const q = UI.q.toLowerCase(), L = JOBS.filter(j => (UI.filter === "all" || (UI.filter === "done") === j.done) && (!q || (j.name + " " + Object.values(j.vals).join(" ")).toLowerCase().includes(q))).sort((a, b) => b.t - a.t);
-  const first = S.fields[0];
-  return `${L.map(j => { const n = jobPhotos(j.id).length, s = shotStats(j); return `<button class="card" type="button" data-go="job-${j.id}"><b>${esc(j.name)}</b>
-<span class="sub">${first && j.vals[first.id] ? esc(j.vals[first.id]) + " · " : ""}${n} photo${n === 1 ? "" : "s"}${s.all ? ` · ${s.done} of ${s.all} shots` : ""} · ${esc(ago(j.t))}</span>${s.all ? `<div class="meter" aria-hidden="true"><i style="width:${Math.round(s.done / s.all * 100)}%"></i></div>` : ""}</button>`; }).join("")
-  || `<p class="empty">${JOBS.length ? "No jobs match." : "No jobs yet. Make one, or take a quick photo and sort it later."}</p>`}`;
+  const q = UI.q.toLowerCase(), L = JOBS.filter(j => !q || (j.name + " " + Object.values(j.vals).join(" ")).toLowerCase().includes(q)).sort((a, b) => b.t - a.t);
+  return L.map(j => { const n = jobPhotos(j.id).length, a = firstVal(j); return `<button class="card" type="button" data-go="job-${j.id}"><b>${esc(j.name)}</b>
+<span class="sub">${a ? esc(a) + " · " : ""}${n} photo${n === 1 ? "" : "s"} · ${esc(ago(j.t))}</span></button>`; }).join("")
+  || `<p class="empty">${JOBS.length ? "No jobs match." : "No jobs yet.<br>Tap <b>New job</b> to start."}</p>`;
 }
 
+function updBar(j){
+  const n = jobPhotos(j.id).filter(p => behind(p, j) && canRestamp(p)).length;
+  return n ? `<div class="upd"><b>The photos still show the old job info.</b><button class="btn pri" type="button" data-a="restamp">Fix it on ${n === 1 ? "the 1 photo" : `all ${n} photos`}</button></div>` : "";
+}
 function viewJob(j){
   setTitle(j.name);
-  const all = jobPhotos(j.id), st = j.stages.find(s => s.id === UI.stage) ? UI.stage : "all", stg = j.stages.find(s => s.id === st);
-  const list = st === "all" ? all : all.filter(p => p.stage === st), sel = UI.sel;
-  const chip = (id, t, n) => `<button class="chip" type="button" data-stage="${id}" aria-pressed="${st === id}">${esc(t)}${n ? ` <span class="sub">${n}</span>` : ""}</button>`;
-  app().innerHTML = `<div class="row"><button class="btn sm" type="button" data-go="report-${j.id}">${ICON.doc}Report</button><button class="btn sm" type="button" data-a="zip">${ICON.zip}Zip</button><button class="btn sm" type="button" data-a="select" aria-pressed="${!!sel}">${ICON.sel}${sel ? "Done selecting" : "Select"}</button><button class="btn sm" type="button" data-go="edit-${j.id}">${ICON.edit}Details</button><button class="btn sm" type="button" data-a="pcode">Proof code</button></div>
-${j.done ? `<p class="note">This job is marked done. <button class="btn sm" type="button" data-a="reopen">Reopen</button></p>` : ""}
-<div class="chips" role="group" aria-label="Stage">${chip("all", "All", all.length)}${j.stages.map(s => { const d = s.shots.filter(x => all.some(p => p.shot === x.id)).length; return chip(s.id, s.name, s.shots.length ? d + "/" + s.shots.length : all.filter(p => p.stage === s.id).length); }).join("")}</div>
-${stg && stg.shots.length ? `<ul class="shots">${stg.shots.map(x => { const p = all.filter(y => y.shot === x.id).pop(); return `<li class="${p ? "done" : ""}"><span class="st" aria-hidden="true">${p ? "&#10003;" : ""}</span><span class="tx">${esc(x.t)}${p ? `<br><span class="sub">${esc(fmtS(p.at))}</span>` : ""}</span>${p ? `<button class="th" style="width:46px;height:46px;border-radius:8px" type="button" data-go="photo-${p.id}" aria-label="See the photo for ${esc(x.t)}"><img data-th="${p.id}" alt=""></button>` : ""}<button class="ib" type="button" data-shot="${x.id}" aria-label="Take the photo for ${esc(x.t)}">${ICON.cam}</button></li>`; }).join("")}</ul>` : ""}
-<label class="f"><span>Note for the next photo <span class="sub">(prints on it)</span></span><input id="nextNote" value="${esc(UI.next[j.id] || "")}" placeholder="Like: master bath, 2nd floor" autocomplete="off" maxlength="120"></label>
-${sel ? `<div class="row"><span class="grow sub">${sel.size} selected</span><button class="btn sm" type="button" data-a="selall">All</button><button class="btn sm" type="button" data-a="selshare">${ICON.share}Send</button><button class="btn sm" type="button" data-a="selzip">Zip</button><button class="btn sm" type="button" data-a="selmove">Move</button><button class="btn sm bad" type="button" data-a="seltrash">Trash</button></div>` : ""}
-<div class="grid">${list.slice().reverse().map(p => { const s = j.stages.find(x => x.id === p.stage), x = s && s.shots.find(y => y.id === p.shot);
-  return `<button class="th" type="button" ${sel ? `data-pick="${p.id}" aria-pressed="${sel.has(p.id)}"` : `data-go="photo-${p.id}"`} aria-label="Proof ${proofNo(p.seq)}${x ? ", " + esc(x.t) : ""}"><img data-th="${p.id}" alt=""><span>${proofNo(p.seq)}${x ? " · " + esc(x.t) : p.note ? " · " + esc(p.note) : ""}</span>${sel ? '<i class="ck" aria-hidden="true"></i>' : ""}</button>`; }).join("")}</div>
-${list.length ? "" : `<p class="empty">No photos ${st === "all" ? "yet" : "in this stage yet"}.</p>`}`;
-  dock(`<button class="btn" type="button" data-a="gal">${ICON.gal}Gallery</button><button class="btn pri" type="button" data-a="cam">${ICON.cam}Take proof photo</button>`);
-  const on = $('.chip[aria-pressed="true"]'), row = on && on.parentElement; if (row) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 16);   /* keep the open stage in view */
-}
-
-function stagesEditor(stages, pre){
-  return `<div id="${pre}">${stages.map((s, i) => `<div class="stg" data-sid="${esc(s.id)}" data-si="${i}"><div class="row"><input data-sname="${i}" value="${esc(s.name)}" aria-label="Stage name" class="grow" style="flex:1"><button class="ib" type="button" data-smv="${i}|-1" aria-label="Move up">${ICON.up}</button><button class="ib" type="button" data-smv="${i}|1" aria-label="Move down">${ICON.dn}</button><button class="ib" type="button" data-sdel="${i}" aria-label="Remove this stage">${ICON.x}</button></div>
-<label class="f"><span class="sub">Shots to take here, one per line</span><textarea data-sshots="${i}" rows="${Math.max(3, s.shots.length + 1)}">${esc(s.shots.map(x => x.t).join("\n"))}</textarea></label></div>`).join("")}
-<button class="btn sm" type="button" data-sadd="1">${ICON.plus}Add a stage</button></div>`;
-}
-/* reads a stages editor back, keeping each shot's id when its text stays the same (so photos stay ticked) */
-function readStages(root, old){
-  return $$(".stg", root).map(el => { const kid = el.dataset.sid, o = old.find(s => s.id === kid) || {id: kid || uid(), shots: []}, name = $("[data-sname]", el).value.trim() || "Stage";
-    const shots = $("[data-sshots]", el).value.split("\n").map(t => t.trim()).filter(Boolean).slice(0, 60).map(t => { const k = o.shots.find(x => x.t === t); return {id: k ? k.id : uid(), t: t.slice(0, 120)}; });
-    return {id: o.id || uid(), name: name.slice(0, 60), shots}; });
-}
-function viewEdit(j){
-  setTitle("Job details");
-  app().innerHTML = `<label class="f"><span>Job name</span><input id="jn" value="${esc(j.name)}" maxlength="80"></label>
-${S.fields.map(f => `<label class="f"><span>${esc(f.label)}</span><input data-fv="${esc(f.id)}" value="${esc(j.vals[f.id] || "")}" maxlength="200"></label>`).join("")}
-<p class="sub">Change which boxes show here in Settings → Job boxes.</p>
-<label class="f"><span>Notes <span class="sub">(only in the app, not on photos)</span></span><textarea id="jnotes">${esc(j.notes)}</textarea></label>
-<h2>Stages and shots for this job</h2><p class="sub">Change them just for this job. Job types in Settings set what new jobs start with.</p>
-${stagesEditor(j.stages, "jst")}
-<h2>This job</h2><div class="row"><button class="btn" type="button" data-a="jdone">${j.done ? "Reopen job" : "Mark job done"}</button><button class="btn" type="button" data-a="jtpl">Save as a job type</button><button class="btn bad" type="button" data-a="jdel">Delete job</button></div>`;
-  dock(`<button class="btn" type="button" data-go="job-${j.id}">Cancel</button><button class="btn pri" type="button" data-a="jsave">Save</button>`);
-}
-async function saveEdit(j){
-  j.name = $("#jn").value.trim().slice(0, 80) || j.name;
-  $$("[data-fv]").forEach(i => { const v = i.value.trim().slice(0, 200); if (v) j.vals[i.dataset.fv] = v; else delete j.vals[i.dataset.fv]; });
-  j.notes = $("#jnotes").value.slice(0, 4000); j.stages = readStages($("#jst"), j.stages); j.t = Date.now();
-  await saveJobs();
+  const list = jobPhotos(j.id), a = firstVal(j), open = !list.length || UI.infoOpen === j.id;
+  app().innerHTML = `${!S.me.name ? `<div class="note">Your name isn't on your photos yet. <a class="maplink" href="#settings">Add it</a></div>` : ""}
+<details class="jobinfo" ${open ? "open" : ""}><summary><span class="grow"><b>${esc(j.name)}</b>${a ? `<br><span class="sub">${esc(a)}</span>` : ""}</span><span class="chg">${ICON.pen}Change</span></summary>
+<label class="f"><span>Job name</span><input data-jf="name" value="${esc(j.name)}" maxlength="80" autocomplete="off"></label>
+${S.fields.map(f => `<label class="f"><span>${esc(f.label)}</span><input data-jf="${esc(f.id)}" value="${esc(j.vals[f.id] || "")}" maxlength="200" autocomplete="off"></label>`).join("")}
+</details><div id="upd">${updBar(j)}</div>
+<label class="f"><span>Note on the next photo <span class="sub">(optional)</span></span><input id="nextNote" value="${esc(UI.next[j.id] || "")}" placeholder="Like: master bath" autocomplete="off" maxlength="120"></label>
+<div class="row" style="justify-content:space-between;margin-top:16px"><h2 style="margin:0">Photos (${list.length})</h2><button class="btn" type="button" data-a="sendall" ${list.length ? "" : "disabled"}>${ICON.share}Send all</button></div>
+<div class="grid">${list.slice().reverse().map(p => `<button class="th" type="button" data-go="photo-${p.id}" aria-label="Photo from ${esc(fmtS(p.at))}${p.note ? ", " + esc(p.note) : ""}"><img data-th="${p.id}" alt=""><span>${esc(p.note || fmtS(p.at))}</span></button>`).join("")}</div>
+${list.length ? "" : `<p class="empty">No photos yet.<br>Tap <b>Take photo</b>.</p>`}
+<p style="margin-top:36px"><button class="btn sm bad" type="button" data-a="jdel">Delete this job</button></p>`;
+  dock(`<button class="btn" type="button" data-a="gal">${ICON.gal}My photos</button><button class="btn pri" type="button" data-a="cam">${ICON.cam}Take photo</button>`);
 }
 
 async function viewPhoto(p){
-  const j = job(p.job), list = j ? jobPhotos(j.id) : [p], i = list.findIndex(x => x.id === p.id), r = p.rec, g = r.gps || {};
-  setTitle("Proof " + proofNo(r.seq));
-  const u = await urlOf(p), stg = j && j.stages.find(s => s.id === p.stage), shot = stg && stg.shots.find(x => x.id === p.shot);
-  const fact = (a, b) => b ? `<dt>${esc(a)}</dt><dd>${b}</dd>` : "";
-  app().innerHTML = `<div class="row" style="justify-content:space-between"><button class="btn sm" type="button" data-nav="${i > 0 ? list[i - 1].id : ""}" ${i > 0 ? "" : "disabled"} aria-label="Previous photo">‹ Prev</button><span class="sub">${i + 1} of ${list.length}</span><button class="btn sm" type="button" data-nav="${i < list.length - 1 ? list[i + 1].id : ""}" ${i < list.length - 1 ? "" : "disabled"} aria-label="Next photo">Next ›</button></div>
-<div class="big">${u ? `<img src="${u}" alt="Proof ${proofNo(r.seq)}">` : `<p class="no">The picture is missing.</p>`}</div>
-<div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-a="psend">${ICON.share}Send or save</button>${r.unstamped ? "" : `<button class="btn" type="button" data-a="pmark">${ICON.edit}Mark up a copy</button>`}<button class="btn" type="button" data-a="pfile">Re-file</button><button class="btn bad" type="button" data-a="ptrash">Trash</button></div>
-<dl class="facts">${fact(r.src === "camera" ? "Taken" : r.src === "markup" ? "Made" : "Added", esc(fmtT(r.at)) + (r.tz ? ` <span class="sub">(${esc(r.tz)})</span>` : ""))}
-${fact("Source", r.src === "camera" ? "Camera, right then" : r.src === "markup" ? "Marked-up copy of proof " + proofNo(r.of) : `<b>Gallery</b> · photo dated ${r.taken ? esc(fmtT(r.taken)) : "unknown"}`)}
-${fact("Job", esc(j ? j.name : r.job.name))}${fact("Stage", esc(stg ? stg.name : r.stage))}${fact("Shot", esc(shot ? shot.t : r.shot))}${fact("Note", esc(p.note))}
-${fact("Location", g.lat != null ? `${esc(ll(g))} ±${esc(dist(g.acc))} · <a href="${mapUrl(g)}" target="_blank" rel="noopener">map</a>` : esc(g.err || ""))}
-${fact("By", esc([r.tech.name, r.tech.company].filter(Boolean).join(", ")))}${fact("Size", r.w ? `${r.w} × ${r.h} · ${kb(r.size)}` : kb(r.size))}
-${fact("Fingerprint", `<span class="mono">${esc(r.img)}</span>`)}${fact("Check", '<span id="pchk" class="sub">checking…</span>')}</dl>
-${r.unstamped ? `<p class="note">${esc(r.unstamped)}</p>` : ""}
-${(r.stage !== (stg ? stg.name : "") || r.shot !== (shot ? shot.t : "") || (r.note || "") !== (p.note || "") || (j && r.job.name !== j.name)) ? `<p class="sub">Filed now as shown above. The stamp keeps what was true when it was taken.</p>` : ""}`;
-  const b = await db.get("blobs", p.id), c = await checkPhoto(p, b && b.data), el = $("#pchk");
-  if (el) el.outerHTML = c.img && c.rec ? '<span class="ok">Unchanged since it was stamped</span>' : '<span class="no">Doesn\u2019t match its fingerprint</span>';
+  const j = job(p.job), list = j ? jobPhotos(j.id).reverse() : [p], i = list.findIndex(x => x.id === p.id), r = p.rec, g = r.gps || {};
+  setTitle(j ? j.name : "Photo");
+  const u = await urlOf(p), fact = (a, b) => b ? `<dt>${esc(a)}</dt><dd>${b}</dd>` : "";
+  app().innerHTML = `<div class="big">${u ? `<img src="${u}" alt="Photo">` : `<p class="no">The picture is missing.</p>`}</div>
+<div class="row" style="margin-top:10px"><button class="btn pri grow" type="button" data-a="psend">${ICON.share}Send</button><button class="btn bad" type="button" data-a="ptrash">Delete</button></div>
+${list.length > 1 ? `<div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn" type="button" data-nav="${i > 0 ? list[i - 1].id : ""}" ${i > 0 ? "" : "disabled"} aria-label="Newer photo">‹ Newer</button><span class="sub">${i + 1} of ${list.length}</span><button class="btn" type="button" data-nav="${i < list.length - 1 ? list[i + 1].id : ""}" ${i < list.length - 1 ? "" : "disabled"} aria-label="Older photo">Older ›</button></div>` : ""}
+<dl class="facts">${fact(r.src === "camera" ? "Taken" : "Added", esc(fmtT(r.at)))}
+${r.src === "gallery" ? fact("From", `<b>Picked from the phone</b> · date taken ${r.taken ? esc(fmtT(r.taken)) : "unknown"}`) : ""}
+${fact("Note", esc(p.note))}${fact("Location", g.lat != null ? `${esc(ll(g))} ±${esc(dist(g.acc))} <a class="maplink" href="${mapUrl(g)}" target="_blank" rel="noopener">Map</a>` : esc(g.err || ""))}
+${fact("By", esc([r.tech.name, r.tech.company].filter(Boolean).join(", ")))}</dl>
+${r.unstamped ? `<p class="note">${esc(r.unstamped)}</p>` : ""}`;
 }
 
-async function viewReport(j){
-  setTitle("Report");
-  const R = S.report, list = jobPhotos(j.id);
-  app().innerHTML = `<div class="noprint"><details class="set"><summary>What goes in the report</summary>
-<label class="f"><span>Title</span><input data-rs="title" value="${esc(R.title)}" maxlength="60"></label>
-${[["fields", "Job boxes (address, lot…)"], ["missing", "Checklist of shots done and still needed"], ["notes", "Notes"], ["gps", "GPS and map links"], ["fp", "Fingerprints and how to check them"], ["log", "Changes after the photos (moved, trashed)"], ["small", "Smaller photos in the saved file (1600 px)"]].map(([k, t]) => `<label class="ck"><input type="checkbox" data-rs="${k}" ${R[k] ? "checked" : ""}>${t}</label>`).join("")}
-<p><b>Photos across</b></p><div class="seg">${[1, 2, 3].map(n => `<button type="button" data-rper="${n}" aria-pressed="${R.per === n}">${n}</button>`).join("")}</div></details>
-<p class="sub">Print makes a PDF on most phones (Share → Print, then pinch out on the preview on iPhone). The file keeps the photos inside it.</p></div>
-<div class="rep" id="rep"><p class="empty">Building…</p></div>`;
-  dock(`<button class="btn" type="button" data-a="rprint">Print / PDF</button><button class="btn pri" type="button" data-a="rsave">${ICON.share}Send file</button>`);
-  $("#rep").innerHTML = await reportHTML(j, list, "screen");
-}
-
-function seg(path, opts, cur){ return `<div class="seg">${opts.map(([v, t]) => `<button type="button" data-set="${path}" data-val="${esc(String(v))}" aria-pressed="${String(cur) === String(v)}">${esc(t)}</button>`).join("")}</div>`; }
+function seg(path, opts, cur){ return `<div class="seg" role="group">${opts.map(([v, t]) => `<button type="button" data-set="${path}" data-val="${esc(String(v))}" aria-pressed="${String(cur) === String(v)}">${esc(t)}</button>`).join("")}</div>`; }
 const chk = (path, cur, t, sub) => `<label class="ck"><input type="checkbox" data-set="${path}" ${cur ? "checked" : ""}><span>${t}${sub ? `<br><span class="sub">${sub}</span>` : ""}</span></label>`;
 const txt = (path, cur, t, ph = "", max = 80) => `<label class="f"><span>${t}</span><input data-set="${path}" value="${esc(cur)}" placeholder="${esc(ph)}" maxlength="${max}" autocomplete="off"></label>`;
 const lineName = k => k.startsWith("f:") ? ((S.fields.find(f => "f:" + f.id === k) || {}).label || k) + " (job box)" : LINE_KEYS[k];
@@ -883,51 +731,37 @@ function viewSettings(){
   setTitle("Settings");
   const st = S.stamp, open = UI.open || {};
   const sec = (id, t, body) => `<details class="set" data-sec="${id}" ${open[id] ? "open" : ""}><summary>${t}</summary>${body}</details>`;
-  app().innerHTML = sec("me", "You", `<p class="sub">Goes on your photos and reports. Saved on this phone only.</p>${txt("me.name", S.me.name, "Your name", "First and last")}${txt("me.company", S.me.company, "Company")}${txt("me.phone", S.me.phone, "Phone", "", 30)}${txt("me.lic", S.me.lic, "License #", "", 40)}`)
+  app().innerHTML = sec("me", "About you", `<p class="sub">Prints on your photos. Saved on this phone only.</p>${txt("me.name", S.me.name, "Your name", "First and last")}${txt("me.company", S.me.company, "Company")}${txt("me.phone", S.me.phone, "Phone", "", 30)}${txt("me.lic", S.me.lic, "License #", "", 40)}`)
   + sec("stamp", "Stamp on the photo", `<img class="prev" id="sprev" alt="Preview of the stamp on a sample photo">
 <p><b>Where</b></p>${seg("stamp.pos", [["below", "Under the photo"], ["bottom", "On the photo, bottom"], ["top", "On the photo, top"]], st.pos)}
-<p class="sub">Under the photo never covers the work. On the photo falls back to under it when the stamp would cover half.</p>
 <p><b>Size</b></p>${seg("stamp.size", [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["xl", "Extra large"]], st.size)}
-<p><b>Colors</b></p>${seg("stamp.look", [["dark", "Dark"], ["light", "Light"], ["hivis", "Hi-vis"], ["black", "Black + orange"], ["custom", "My own"]], st.look)}
+<p><b>Colors</b></p>${seg("stamp.look", [["sunset", "Sunset"], ["dark", "Dark"], ["light", "Light"], ["hivis", "Hi-vis"], ["black", "Black + orange"], ["custom", "My own"]], st.look)}
 ${st.look === "custom" ? `<div class="row">${[["bg", "Back"], ["fg", "Text"], ["sub", "Small text"], ["acc", "Stripe"]].map(([k, t]) => `<label class="row"><input type="color" data-set="stamp.colors.${k}" value="${esc(st.colors[k])}"><span>${t}</span></label>`).join("")}</div>` : ""}
-${st.pos !== "below" ? `<label class="f"><span>See-through on the photo: ${Math.round(st.opacity * 100)}% solid</span><input type="range" min="0.3" max="1" step="0.05" data-set="stamp.opacity" value="${st.opacity}"></label>` : ""}
+${st.pos !== "below" ? `<label class="f"><span>How solid on the photo: ${Math.round(st.opacity * 100)}%</span><input type="range" min="0.3" max="1" step="0.05" data-set="stamp.opacity" value="${st.opacity}"></label>` : ""}
 <p><b>Letters</b></p>${seg("stamp.font", [["system", "Phone's own"], ["condensed", "Narrow"], ["mono", "Typewriter"], ["serif", "Serif"]], st.font)}
 <p><b>Date</b></p>${seg("stamp.date", [["long", "Tue, Dec 15, 2026"], ["short", "12/15/2026"], ["iso", "2026-12-15"]], st.date)}
-${chk("stamp.h24", st.h24, "24-hour clock")}${chk("stamp.secs", st.secs, "Show seconds")}${chk("stamp.tz", st.tz, "Show time zone")}${chk("stamp.labels", st.labels, "Name each line (Stage:, Lot #:)")}
-${txt("stamp.custom", st.custom, "Your own line", "Like: Permit 24-1234 or a crew tag", 80)}
-<p><b>Logo</b> <span class="sub">(optional)</span></p><div class="row">${st.logo ? `<img src="${st.logo}" alt="Your logo" style="height:46px;border-radius:6px;background:#fff">` : ""}<button class="btn sm" type="button" data-a="logo">${st.logo ? "Change logo" : "Add a logo"}</button>${st.logo ? `<button class="btn sm" type="button" data-a="nologo">Remove</button>${seg("stamp.logoSide", [["right", "Right"], ["left", "Left"]], st.logoSide)}` : ""}</div>`)
-  + sec("lines", "Lines on the stamp", `<p class="sub">Tick what prints, and use the arrows to change the order. A gallery photo always says so: that line can't be turned off.</p>
+${chk("stamp.h24", st.h24, "24-hour clock")}${chk("stamp.secs", st.secs, "Show seconds")}${chk("stamp.tz", st.tz, "Show time zone")}${chk("stamp.labels", st.labels, "Name each line (Address:, License:)")}
+${txt("stamp.custom", st.custom, "Your own line", "Like: Permit 24-1234", 80)}
+<p><b>Logo</b> <span class="sub">(optional)</span></p><div class="row">${st.logo ? `<img src="${esc(st.logo)}" alt="Your logo" style="height:46px;border-radius:6px;background:#fff">` : ""}<button class="btn sm" type="button" data-a="logo">${st.logo ? "Change logo" : "Add a logo"}</button>${st.logo ? `<button class="btn sm" type="button" data-a="nologo">Remove</button>${seg("stamp.logoSide", [["right", "Right"], ["left", "Left"]], st.logoSide)}` : ""}</div>`)
+  + sec("lines", "What prints on the stamp", `<p class="sub">Tick what prints. Arrows change the order. A photo picked from the phone always says so.</p>
 <ul class="lines">${st.lines.map((L, i) => `<li><label><input type="checkbox" data-line="${i}" ${L.on ? "checked" : ""}>${esc(lineName(L.k))}</label><button class="ib" type="button" data-lmv="${i}|-1" aria-label="Move up">${ICON.up}</button><button class="ib" type="button" data-lmv="${i}|1" aria-label="Move down">${ICON.dn}</button></li>`).join("")}</ul>`)
-  + sec("fields", "Job boxes", `<p class="sub">The boxes every job has (address, lot, permit…). Each one can print on the stamp (Lines on the stamp).</p>
+  + sec("fields", "Job boxes", `<p class="sub">The boxes every job has. Address is the only one to start. Add more (lot, permit, PO #) if you want them.</p>
 <ul class="lines">${S.fields.map((f, i) => `<li><input data-fl="${i}" value="${esc(f.label)}" aria-label="Box name" maxlength="40" style="flex:1"><button class="ib" type="button" data-fmv="${i}|-1" aria-label="Move up">${ICON.up}</button><button class="ib" type="button" data-fmv="${i}|1" aria-label="Move down">${ICON.dn}</button><button class="ib" type="button" data-fdel="${i}" aria-label="Remove ${esc(f.label)}">${ICON.x}</button></li>`).join("")}</ul>
 <button class="btn sm" type="button" data-a="fadd">${ICON.plus}Add a box</button>`)
-  + sec("tpl", "Job types (stages and shot lists)", `<p class="sub">What a new job starts with. Each job can still be changed on its own.</p>
-${S.templates.map((t, i) => `<details class="set" style="background:var(--bg)" data-tpl="${i}"><summary>${esc(t.name)} <span class="sub">${t.stages.length} stages</span></summary>
-<label class="f"><span>Name</span><input data-tname="${i}" value="${esc(t.name)}" maxlength="60"></label>${stagesEditor(t.stages, "tst" + i)}
-<div class="row" style="margin-top:10px"><button class="btn sm pri" type="button" data-tsave="${i}">Save this job type</button><button class="btn sm" type="button" data-tcopy="${i}">Copy</button><button class="btn sm bad" type="button" data-tdel="${i}">Remove</button></div></details>`).join("")}
-<button class="btn sm" type="button" data-a="tadd">${ICON.plus}New job type</button>`)
-  + sec("photo", "Photos", `<p><b>Photo size</b> <span class="sub">(long side)</span></p>${seg("photo.max", [[1600, "1600 px"], [2400, "2400 px"], [3200, "3200 px"], [4096, "Full (4096)"]], S.photo.max)}
-<p><b>Quality</b></p>${seg("photo.q", [[0.75, "Smaller files"], [0.88, "Balanced"], [0.95, "Best"]], S.photo.q)}
-${chk("photo.gps", S.photo.gps, "Record location", "Off: the app never asks for location, and the stamp doesn't show it.")}
+  + sec("photo", "Photos", `${chk("photo.gps", S.photo.gps, "Record location", "Off: the app never asks for location.")}
+<p><b>Photo size</b></p>${seg("photo.max", [[1600, "Small"], [2400, "Normal"], [3200, "Big"], [4096, "Biggest"]], S.photo.max)}
 <p><b>Distances</b></p>${seg("photo.units", [["ft", "Feet"], ["m", "Meters"]], S.photo.units)}
-${chk("photo.keepOrig", S.photo.keepOrig, "Also keep the photo exactly as the camera took it", "Uses about twice the space. Goes in the zip under originals.")}
 ${chk("photo.clearNote", S.photo.clearNote, "Clear the note after each photo")}
-<p><b>After a photo</b></p>${seg("photo.after", [["stay", "Stay on the job"], ["open", "Open the photo"]], S.photo.after)}`)
-  + sec("files", "File names and reports", `${txt("files.pattern", S.files.pattern, "File name pattern", "{job}_{stage}_{date}_{time}_{seq}", 80)}
-<p class="sub">Pieces: {job} {stage} {shot} {date} {time} {seq} {tech}. The proof number is always added if it's missing, so names never clash.</p><p class="sub">Example: <span class="mono" id="fnex"></span></p>${txt("report.title", S.report.title, "Report title", "", 60)}`)
+<details><summary class="sub" style="min-height:44px;display:flex;align-items:center;cursor:pointer">File names (extra)</summary>${txt("files.pattern", S.files.pattern, "File names", "{job}_{date}_{time}_{seq}", 80)}<p class="sub">Pieces: {job} {date} {time} {seq} {note} {tech}. Example: <span class="mono" id="fnex"></span></p></details>`)
   + sec("look", "Look of the app", `${seg("look.theme", [["auto", "Match the phone"], ["light", "Light"], ["dark", "Dark"], ["hivis", "Hi-vis"]], S.look.theme)}
-<label class="row"><input type="color" data-set="look.accent" value="${esc(S.look.accent)}"><span>Button color</span></label>
-<p><b>Text size</b></p>${seg("look.size", [[15, "Small"], [16, "Normal"], [18, "Large"], [20, "Larger"]], S.look.size)}${txt("app.title", S.app.title, "App name at the top", "Field Proof", 30)}`)
-  + sec("crew", "Share this setup with your crew", `<p class="sub">Sends your stamp, lines, job boxes, job types, photo and report settings. Not your name, jobs or photos.</p>
-<div class="row"><button class="btn sm pri" type="button" data-a="setcopy">Copy setup code</button><button class="btn sm" type="button" data-a="setfile">Send setup file</button></div>
-<label class="f"><span>Got a code or file from someone?</span><textarea id="setin" placeholder="Paste the setup code here"></textarea></label><div class="row"><button class="btn sm" type="button" data-a="setapply">Use this setup</button><button class="btn sm" type="button" data-a="setpick">Open a setup file</button></div>`)
-  + sec("backup", "Backup and storage", `<p id="stor" class="sub">Working out space…</p>
-<p class="sub">Photos live inside this browser on this phone. On iPhone, deleting the home-screen icon deletes them too. Back up to Files or a computer now and then.</p>
-<div class="row"><button class="btn sm pri" type="button" data-a="backup">Make a full backup</button><button class="btn sm" type="button" data-a="restore">Restore a backup</button></div>
-<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-go="trash">Trash (${PH.filter(p => p.trash).length})</button><button class="btn sm" type="button" data-a="checkall">Check my records</button></div>`)
-  + sec("about", "About and privacy", `<p><b>${esc(APP)} ${VER}</b> <span class="sub">build ${BUILD}</span></p><p>Free and open source (MIT License). No account, no ads, no tracking. The app can't reach the internet: its own security rule blocks it. Photos leave the phone only when you send or save them.</p>
-<p>Each photo gets a fingerprint (SHA-256) the moment it's stamped, a proof number, and a line in a chained log. Moving, trashing or deleting a photo is logged too.</p>
-<p class="sub">Honest limits: the time comes from the phone's clock and the location from the phone. The fingerprints show a copy still matches what was stamped; they can't stop someone who rebuilds the files on purpose with this public code. For real disputes, send the job's proof code or zip to the office or GC the same day: after that, nobody can quietly redo it.</p>
+<p><b>Text size</b></p>${seg("look.size", [[16, "Normal"], [18, "Big"], [21, "Bigger"], [24, "Biggest"]], S.look.size)}
+<label class="row"><input type="color" data-set="look.accent" value="${esc(S.look.accent)}"><span>Button color</span></label>${txt("app.title", S.app.title, "App name at the top", "Proofin Cam", 30)}`)
+  + sec("backup", "Backup", `<p id="stor" class="sub">Working out space…</p>
+<p class="sub">Photos live inside this app on this phone. On iPhone, deleting the home-screen icon deletes them too. Back up now and then.</p>
+<div class="row"><button class="btn sm pri" type="button" data-a="backup">Make a backup</button><button class="btn sm" type="button" data-a="restore">Restore a backup</button></div>
+<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-go="trash">Recently deleted (${PH.filter(p => p.trash).length})</button></div>`)
+  + sec("about", "About", `<p><b>${esc(APP)} ${VER}</b></p><p>Free and open source (MIT License). No account, no ads, no tracking. The app can't reach the internet. Photos leave the phone only when you send them.</p>
+<p class="sub">The time comes from the phone's clock and the location from the phone's GPS.</p>
 <div class="row"><button class="btn sm bad" type="button" data-a="wipe">Erase everything on this phone</button></div>`);
   stampPreview(); fnEx(); storageInfo();
 }
@@ -937,99 +771,39 @@ async function stampPreview(){
   const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, "#9cb6c9"); g.addColorStop(0.55, "#d9c8a7"); g.addColorStop(1, "#8a6f4f"); x.fillStyle = g; x.fillRect(0, 0, 900, 600);
   x.fillStyle = "#c9b48e"; x.fillRect(0, 380, 900, 220); x.strokeStyle = "#e8e4da"; x.lineWidth = 34; x.beginPath(); x.moveTo(120, 600); x.lineTo(120, 260); x.lineTo(520, 260); x.stroke();
   x.strokeStyle = "#20242a"; x.lineWidth = 26; x.beginPath(); x.moveTo(640, 600); x.lineTo(640, 220); x.stroke(); x.fillStyle = "#20242a"; x.beginPath(); x.arc(640, 200, 46, 0, 7); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(640, 200, 34, 0, 7); x.fill();
-  const j = JOBS.find(y => !y.unsorted) || {name: "Lot 14, Maple Ridge", vals: {addr: "123 Sample St", lot: "14"}};
+  const j = JOBS.find(y => !y.unsorted) || {name: "Smith remodel", vals: {addr: "123 Sample St"}};
   const P = {seq: SEQ + 1, at: Date.now(), src: "camera", job: {name: j.name, fields: S.fields.map(f => ({id: f.id, label: f.label, v: (j.vals || {})[f.id] || ""})).filter(f => f.v)},
-    stage: "Rough-in / top-out", shot: "DWV test (water or air)", note: "Master bath", gps: S.photo.gps ? {lat: 40.29691, lon: -111.69466, acc: 5} : {err: "off"},
+    note: "Master bath", gps: S.photo.gps ? {lat: 40.29691, lon: -111.69466, acc: 5} : {err: "off"},
     tech: {name: S.me.name || "Your Name", company: S.me.company || "Your Company", phone: S.me.phone || "555-0100", lic: S.me.lic || "12345"}};
   try { const r = await renderStamped(c, stampLines(P), 900, 0.85); const u = URL.createObjectURL(r.blob); if (im.dataset.u) URL.revokeObjectURL(im.dataset.u); im.dataset.u = u; im.src = u; }
   catch(e){ im.alt = "The preview couldn't be drawn."; } finally { freeC(c); }
 }
-function fnEx(){ const el = $("#fnex"); if (!el) return; const fake = {rec: {at: Date.now(), seq: SEQ + 1, job: {name: "Lot 14"}, stage: "Rough-in", shot: "DWV test", tech: {name: S.me.name}, type: "image/jpeg"}, job: "", stage: "", shot: ""}; el.textContent = fileName(fake); }
-async function storageInfo(){ const el = $("#stor"); if (!el) return; let t = `${live().length} photos in ${JOBS.length} jobs.`;
-  try { if (navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); t += ` Using ${kb(e.usage || 0)}${e.quota ? " of about " + kb(e.quota) : ""}.`; }
-    if (navigator.storage && navigator.storage.persisted) t += (await navigator.storage.persisted()) ? " The phone has agreed to keep them." : " The phone may clear them if it runs very low on space."; } catch(e){ /* sizes unknown */ }
+function fnEx(){ const el = $("#fnex"); if (!el) return; el.textContent = fileName({rec: {at: Date.now(), seq: SEQ + 1, job: {name: "Smith remodel"}, tech: {name: S.me.name}, type: "image/jpeg"}, job: "", note: "Master bath"}); }
+async function storageInfo(){ const el = $("#stor"); if (!el) return; const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s"); let t = `${pl(live().length, "photo")} in ${pl(JOBS.length, "job")}.`;
+  try { if (navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); t += ` Using ${kb(e.usage || 0)}${e.quota ? " of about " + kb(e.quota) : ""}.`; } } catch(e){ /* size unknown */ }
   el.textContent = t; }
 
-function viewVerify(){
-  setTitle("Check photos");
-  app().innerHTML = `<p>Pick a zip from ${esc(S.app.title || APP)}, or photo files. Each one is checked against its fingerprint.</p>
-<div class="row"><button class="btn pri" type="button" data-a="vpick">Pick a zip or photos</button></div>
-<label class="f"><span>Proof code you were sent <span class="sub">(optional)</span></span><input id="vcode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"></label>
-<p class="sub">Photos sent through a text or chat app are often shrunk, which changes them. Check the zip or the original files.</p>
-<p class="sub">What a match means: the file is exactly what was exported. It can't prove the phone's clock or GPS were right, and someone could rebuild a whole zip on purpose. A proof code texted on the day is what pins it down: it shows the photos already existed when the code was sent.</p><div id="vout"></div>`;
-}
-async function verifyFiles(files){
-  const outEl = $("#vout"); if (!outEl) return; busy("Checking…"); const rows = [];
-  const byImg = new Map(PH.map(p => [p.rec.img, p]));
-  try {
-    for (const f of files){
-      if (/\.zip$/i.test(f.name) || f.type === "application/zip" || f.type === "application/x-zip-compressed"){
-        const Z = await zipIndex(f), E = [...Z.values()], rj = E.find(i => /(^|\/)record\.json$/.test(i.name));
-        if (!rj){ rows.push(`<p class="no">${esc(f.name)}: no record.json inside, so it isn't a ${esc(APP)} export.</p>`); continue; }
-        const R = JSON.parse(await zipText(f, rj)), recs = Array.isArray(R.records) ? R.records : [], fp = E.find(i => /(^|\/)fingerprints\.sha256$/.test(i.name));
-        const sums = new Map(fp ? (await zipText(f, fp)).split(/\r?\n/).map(l => /^([0-9a-f]{64}) {2}(.+)$/.exec(l)).filter(Boolean).map(m => [m[1], m[2]]) : []);
-        const L = Array.isArray(R.log) ? R.log.filter(e => e && typeof e === "object") : [], O = Array.isArray(R.chain) ? R.chain.filter(o => o && typeof o === "object") : [];
-        const logN = new Map(L.filter(e => e.kind === "photo").map(e => [e.rh, e.n]));
-        rows.push(`<h3>${esc(f.name)}</h3><p class="sub">Job: ${esc(R.job && R.job.name)} · ${recs.length} records · made ${R.made ? esc(fmtT(+R.made)) : "?"}</p>`);
-        for (const r of recs){ if (!r || typeof r !== "object") continue; const c = Object.assign({}, r); delete c.rh; const recOk = await sha(canon(c)) === r.rh;
-          const nm = sums.get(r.img), en = (nm && Z.get(nm)) || E.find(i => /^photos\//.test(i.name) && i.name.includes("_" + pad(Math.floor(+r.seq || 0), 4) + "."));
-          const imgOk = en ? await sha(await zipRead(f, en)) === r.img : false, inLog = logN.has(r.rh);
-          rows.push(`<p>${recOk && imgOk && inLog ? '<span class="ok">Unchanged</span>' : '<span class="no">Problem</span>'} · Proof ${proofNo(r.seq)} · ${esc(fmtT(+r.at || 0))}${r.shot ? " · " + esc(r.shot) : ""}${!en ? " · picture missing from the zip" : !imgOk ? " · the picture was changed" : ""}${!recOk ? " · the record was changed" : ""}${!inLog ? " · not in the log" : ""}</p>`); }
-        let broken = 0, bad = 0, gaps = 0; const byN = new Map(O.map(o => [o.n, o]));
-        for (const e of L){ const c = Object.assign({}, e); delete c.h; if (await sha(canon(c)) !== e.h) broken++; const o = byN.get(e.n); if (O.length && (!o || o.h !== e.h || o.prev !== e.prev)) bad++; }
-        O.forEach((o, i) => { if (!i) return; if (o.n !== O[i - 1].n + 1) gaps++; else if (o.prev !== O[i - 1].h) bad++; });
-        if (L.length) rows.push(`<p class="${broken || bad || gaps ? "no" : "ok"}">${broken ? broken + " log entries were changed. " : ""}${bad ? bad + " links in the chain don't match. " : ""}${gaps ? gaps + " gaps in the chain. " : ""}${!broken && !bad && !gaps ? `All ${L.length} log entries are intact${O.length ? ` and fit the chain of ${O.length}` : ""}.` : ""}</p>`);
-        const code = (($("#vcode") || {}).value || "").toLowerCase().replace(/[^0-9a-f]/g, "");
-        if (code){ const hit = code.length >= 16 ? O.find(o => typeof o.h === "string" && o.h.startsWith(code)) : null;
-          rows.push(hit && !bad && !gaps ? `<p class="ok">The proof code matches entry ${hit.n} of the chain. Photos logged by then (${recs.filter(r => (logN.get(r.rh) || Infinity) <= hit.n).map(r => proofNo(r.seq)).join(", ") || "none"}) already existed when that code was sent. It doesn't show when they were taken.</p>`
-            : `<p class="no">The proof code doesn't match this zip's chain${code.length < 16 ? " (it needs at least 16 letters and numbers)" : ""}.</p>`); }
-        const del = L.filter(e => e.kind === "trash" || e.kind === "delete"); if (del.length) rows.push(`<p class="sub">The log shows ${del.length} photo${del.length > 1 ? "s" : ""} trashed or deleted from this job: ${del.map(e => proofNo(e.seq)).join(", ")}.</p>`);
-      } else {
-        const h = await sha(await f.arrayBuffer()), p = byImg.get(h);
-        rows.push(p ? `<p><span class="ok">Unchanged</span> · ${esc(f.name)} is proof ${proofNo(p.rec.seq)} on this phone (${esc(fmtT(p.rec.at))}, ${esc(p.rec.job.name)}).</p>`
-          : `<p><span class="no">No match</span> · ${esc(f.name)} isn't a photo from this phone as stamped, or it was changed or shrunk. Its fingerprint: <span class="mono">${esc(h)}</span>. Compare it with the one in the report.</p>`);
-      }
-    }
-  } catch(e){ rows.push(`<p class="no">${esc(e.message)}</p>`); }
-  busy(""); outEl.innerHTML = rows.join("");
-}
-
 function viewTrash(){
-  setTitle("Trash");
+  setTitle("Recently deleted");
   const L = PH.filter(p => p.trash).sort((a, b) => b.trash - a.trash);
-  app().innerHTML = `<p class="sub">Trashed photos stay here until you delete them for good. Both steps are written in the log.</p>
+  app().innerHTML = `<p class="sub">Deleted photos wait here until you clear them, in case you need one back.</p>
 ${L.length ? `<div class="row"><button class="btn sm bad" type="button" data-a="tempty">Delete all for good</button></div>` : ""}
-<div class="cards">${L.map(p => `<div class="card" style="display:flex;gap:10px;align-items:center;cursor:default"><img data-th="${p.id}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><span class="grow">Proof ${proofNo(p.seq)}<br><span class="sub">${esc(p.rec.job.name)} · trashed ${esc(fmtS(p.trash))}</span></span><button class="btn sm" type="button" data-tres="${p.id}">Restore</button><button class="btn sm bad" type="button" data-tgone="${p.id}">Delete</button></div>`).join("") || '<p class="empty">The trash is empty.</p>'}</div>`;
+<div class="cards">${L.map(p => `<div class="card" style="display:flex;gap:10px;align-items:center;cursor:default"><img data-th="${p.id}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><span class="grow">${esc(p.rec.job.name)}<br><span class="sub">deleted ${esc(fmtS(p.trash))}</span></span><button class="btn sm" type="button" data-tres="${p.id}">Put back</button></div>`).join("") || '<p class="empty">Nothing here.</p>'}</div>`;
 }
 
 /* ---------------- look ---------------- */
 function applyLook(){
   const r = document.documentElement; if (S.look.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", S.look.theme);
   if (S.look.theme !== "hivis"){ r.style.setProperty("--acc", S.look.accent); const c = S.look.accent.replace("#", ""), n = parseInt(c.length === 3 ? c.replace(/./g, "$&$&") : c, 16);
-    const lum = ((n >> 16 & 255) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000; r.style.setProperty("--on-acc", lum > 140 ? "#111" : "#fff"); }
+    const lum = ((n >> 16 & 255) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000; r.style.setProperty("--on-acc", lum > 120 ? "#1b0f12" : "#fff"); }
   else { r.style.removeProperty("--acc"); r.style.removeProperty("--on-acc"); }
   r.style.setProperty("--fs", S.look.size + "px");
 }
 
 /* ---------------- moving, trashing, deleting ---------------- */
 async function trashPhotos(list){ for (const p of list) await queue(async () => { p.trash = Date.now(); await db.put("photos", p); await addLog("trash", {seq: p.seq, img: p.rec.img, job: p.job}); }); }
-async function restorePhoto(p){ await queue(async () => { delete p.trash; if (!job(p.job)){ const u = await unsorted(); p.job = u.id; p.stage = ""; p.shot = ""; } await db.put("photos", p); await addLog("restore", {seq: p.seq, img: p.rec.img, job: p.job}); }); }
+async function restorePhoto(p){ await queue(async () => { delete p.trash; if (!job(p.job)){ const u = await unsorted(); p.job = u.id; } await db.put("photos", p); await addLog("restore", {seq: p.seq, img: p.rec.img, job: p.job}); }); }
 async function deleteForGood(p){ await queue(async () => { await db.del("blobs", p.id); await db.del("thumbs", p.id); await db.del("photos", p.id); PH = PH.filter(x => x !== p); await addLog("delete", {seq: p.seq, img: p.rec.img, job: p.job}); }); }
-async function refile(list){
-  const one = list.length === 1 ? list[0] : null, cur = one ? job(one.job) : job(rid);
-  const jobsOpt = JOBS.filter(j => !j.done || (cur && j.id === cur.id)).map(j => `<option value="${j.id}" ${cur && j.id === cur.id ? "selected" : ""}>${esc(j.name)}</option>`).join("");
-  const r = await dlg(list.length > 1 ? `Move ${list.length} photos` : "Re-file this photo", `<label class="f"><span>Job</span><select name="job" id="rfj">${jobsOpt}</select></label>
-<label class="f"><span>Stage</span><select name="stage" id="rfs"></select></label>${one ? `<label class="f"><span>Shot</span><select name="shot" id="rfx"></select></label><label class="f"><span>Note</span><input name="note" value="${esc(one.note)}" maxlength="120"></label>` : ""}
-<p class="sub">The stamp on the photo doesn't change. The move is written in the log.</p>`, [{t: "Cancel"}, {t: "Save", pri: true}]);
-  return r;
-}
-/* fills the stage and shot lists in the re-file dialog as the job and stage change */
-function rfFill(one){
-  const j = job(($("#rfj") || {}).value), s = $("#rfs"), x = $("#rfx"); if (!j || !s) return;
-  const keep = s.value || (one ? one.stage : "");
-  s.innerHTML = `<option value="">No stage</option>` + j.stages.map(t => `<option value="${t.id}" ${t.id === keep ? "selected" : ""}>${esc(t.name)}</option>`).join("");
-  if (x){ const t = j.stages.find(y => y.id === s.value), kx = x.value || (one ? one.shot : ""); x.innerHTML = `<option value="">No shot</option>` + (t ? t.shots.map(y => `<option value="${y.id}" ${y.id === kx ? "selected" : ""}>${esc(y.t)}</option>`).join("") : ""); }
-}
 
 /* ---------------- backup and restore ---------------- */
 async function backup(){
@@ -1041,7 +815,7 @@ async function backup(){
       if (t && okThumb(t.t)) files.push({name: `thumbs/${p.id}.txt`, data: t.t, date: p.at}); }
     files.unshift({name: "backup.json", data: JSON.stringify({app: APP, kind: "backup", version: VER, made: Date.now(), settings: S, jobs: JOBS, photos, log, meta: {seq: SEQ, head: HEAD, logN: LOGN}})});
     const blob = zipBlob(files); busy("");
-    if (await readySend(blob, `field-proof-backup_${today()}.zip`, "Field Proof backup")){ LASTBK = Date.now(); await db.put("kv", LASTBK, "lastBackup"); }
+    if (await readySend(blob, `proofin-cam-backup_${today()}.zip`, "Proofin Cam backup")){ LASTBK = Date.now(); await db.put("kv", LASTBK, "lastBackup"); }
   } catch(e){ busy(""); toast("Backup failed: " + e.message, 5000); }
 }
 /* restore: everything is written into a NEW database beside the current one, checked, and only then switched to.
@@ -1051,15 +825,15 @@ async function restore(file){
   if (!lsSet("fp-test", "1")){ toast("This browser blocks the small setting a safe restore needs. Try Safari or Chrome, not a private tab.", 6000); return; }
   busy("Reading the backup…"); let nd = null, name = "";
   try {
-    const Z = await zipIndex(file), bj = Z.get("backup.json"); if (!bj) throw new Error("This zip isn't a Field Proof backup (no backup.json).");
+    const Z = await zipIndex(file), bj = Z.get("backup.json"); if (!bj) throw new Error("This zip isn't a Proofin Cam backup (no backup.json).");
     const B = JSON.parse(await zipText(file, bj)); if (B.kind !== "backup" || !Array.isArray(B.photos)) throw new Error("This backup can't be read.");
     const keep = [];
     for (const raw of B.photos){ const t = raw && okThumb(raw.thumb) ? raw.thumb : ""; const ph = tidyPhoto(raw); if (ph && Z.has(`blobs/${ph.id}.img`)) keep.push([ph, t]); }
     const skipped = B.photos.length - keep.length, need = file.size * 1.1; let free = Infinity;
     try { const est = await navigator.storage.estimate(); if (est.quota) free = est.quota - (est.usage || 0); } catch(e){ /* unknown: go on */ }
     busy("");
-    if (free < need){ await dlg("Not enough space", `<p>Restoring needs about ${kb(need)} free while it works (the old copy stays until the new one is checked). This phone has about ${kb(free)} for Field Proof. Free some space and try again.</p>`, [{t: "OK", pri: true}]); return; }
-    if (!await ask("Restore this backup?", `It holds ${keep.length} photos and ${(B.jobs || []).length} jobs from ${fmtT(+B.made || 0)}.${skipped ? ` ${skipped} damaged entr${skipped > 1 ? "ies" : "y"} will be skipped.` : ""} When it's done and checked, it replaces what's on this phone now.`, "Restore", true)) return;
+    if (free < need){ await dlg("Not enough space", `<p>Restoring needs about ${kb(need)} free while it works (the old copy stays until the new one is checked). This phone has about ${kb(free)} for Proofin Cam. Free some space and try again.</p>`, [{t: "OK", pri: true}]); return; }
+    if (!await ask("Restore this backup?", `It holds ${keep.length} photos and ${(Array.isArray(B.jobs) ? B.jobs : []).length} jobs from ${fmtT(+B.made || 0)}.${skipped ? ` ${skipped} damaged entr${skipped > 1 ? "ies" : "y"} will be skipped.` : ""} When it's done and checked, it replaces what's on this phone now.`, "Restore", true)) return;
     name = "field-proof-r" + Date.now(); nd = await openDB(name); if (!nd) throw new Error("Couldn't make room for the restore.");
     let i = 0;
     for (const [ph, t0] of keep){ if (++i % 5 === 1) busy(`Restoring photo ${i} of ${keep.length}…`);
@@ -1069,7 +843,7 @@ async function restore(file){
     const log = (Array.isArray(B.log) ? B.log : []).filter(e => e && typeof e === "object" && Number.isInteger(e.n));
     for (let k = 0; k < log.length; k += 500) await dbMulti(log.slice(k, k + 500).map(e => ["log", e]), nd);
     const m = B.meta || {}, tz = (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "";
-    await dbMulti([["kv", tidy(merge(DEF, B.settings)), "settings"], ["kv", (B.jobs || []).map(tidyJob), "jobs"], ["kv", {logN: +m.logN || 0, head: str(m.head, 64), seq: +m.seq || 0}, "meta"],
+    await dbMulti([["kv", tidy(merge(DEF, B.settings)), "settings"], ["kv", (Array.isArray(B.jobs) ? B.jobs : []).filter(x => x && typeof x === "object").map(tidyJob), "jobs"], ["kv", {logN: +m.logN || 0, head: str(m.head, 64), seq: +m.seq || 0}, "meta"],
       ["kv", Date.now(), "lastBackup"], ["kv", {at: Date.now(), tz}, "clock"], ["kv", {made: Date.now()}, "complete"]], nd);   /* "complete" goes last */
     const count = await new Promise(ok => { const q = nd.transaction("photos").objectStore("photos").count(); q.onsuccess = () => ok(q.result); q.onerror = () => ok(-1); });
     if (count !== keep.length) throw new Error("The restored copy didn't check out, so nothing was changed.");
@@ -1078,86 +852,10 @@ async function restore(file){
     idb.close(); idb = nd; DBNAME = name; nd = null; try { indexedDB.deleteDatabase(old); } catch(e){ /* removed later */ }
     await loadAll(); await queue(() => addLog("restored", {from: +B.made || 0}));
     busy(""); toast("Backup restored."); go("");
-  } catch(e){ busy(""); if (nd){ nd.close(); try { indexedDB.deleteDatabase(name); } catch(err){ /* leftover is ignored */ } } toast(e.message, 6000); }
-}
-const setupOut = () => { const o = clone({v: 1, stamp: S.stamp, fields: S.fields, templates: S.templates, photo: S.photo, files: S.files, report: S.report, look: S.look, app: S.app}); return o; };
-const setupCode = () => "FP1:" + b64(new TextEncoder().encode(JSON.stringify(setupOut())));
-async function applySetup(text){
-  try { let t = String(text || "").trim(), o;
-    if (t.startsWith("FP1:")){ const bin = atob(t.slice(4).replace(/\s+/g, "")); o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); }
-    else o = JSON.parse(t);
-    if (!o || typeof o !== "object" || !o.stamp) throw new Error("bad");
-    if (!await ask("Use this setup?", "Your stamp, lines, job boxes, job types and settings will be replaced. Your name, jobs and photos stay.", "Use it")) return;
-    S = tidy(merge(DEF, Object.assign({}, o, {me: S.me}))); await saveS(); logoC = {src: null, img: null}; toast("Setup applied."); render();
-  } catch(e){ toast("That setup code couldn't be read. Copy the whole thing and try again.", 4000); }
+  } catch(e){ busy(""); if (nd){ nd.close(); try { indexedDB.deleteDatabase(name); } catch(err){ /* leftover is ignored */ } } toast(e instanceof TypeError || e instanceof SyntaxError ? "That backup is damaged and couldn't be read. Nothing was changed." : e.message, 6000); }
 }
 
-/* ---------------- mark-up: draws on a copy; the original stays as it was ---------------- */
-const MK = {ops: [], tool: "arrow", color: "#ff3b30", p: null, img: null, k: 1, draft: null};
-const MK_COLORS = ["#ff3b30", "#ffd400", "#ffffff", "#111111", "#1e88ff", "#2ecc40"];
-async function openMark(p){
-  const u = await urlOf(p); if (!u) return; MK.p = p; MK.ops = []; MK.img = await loadImg(u);
-  $("#mkTools").innerHTML = [["arrow", "Arrow"], ["ring", "Circle"], ["box", "Box"], ["pen", "Pen"], ["text", "Text"]].map(([k, t]) => `<button type="button" data-mkt="${k}" aria-pressed="${MK.tool === k}">${t}</button>`).join("")
-    + MK_COLORS.map(c => `<button type="button" class="sw" data-mkc="${c}" aria-pressed="${MK.color === c}" aria-label="Color ${c}" style="background:${c}"></button>`).join("");
-  $("#mk").classList.add("on"); document.body.style.overflow = "hidden"; sizeMark();
-}
-function sizeMark(){
-  const st = $("#mkStage"), c = $("#mkC"), img = MK.img; if (!img) return;
-  const k = Math.min(st.clientWidth / img.width, st.clientHeight / img.height, 1), dpr = Math.min(2, window.devicePixelRatio || 1);
-  MK.k = k; c.style.width = Math.round(img.width * k) + "px"; c.style.height = Math.round(img.height * k) + "px"; c.width = Math.round(img.width * k * dpr); c.height = Math.round(img.height * k * dpr); drawMark();
-}
-function drawOps(x, W, H, ops){
-  const u = Math.max(W, H) / 220;
-  for (const o of ops){ x.strokeStyle = x.fillStyle = o.c; x.lineWidth = u; x.lineCap = x.lineJoin = "round";
-    const A = [o.a[0] * W, o.a[1] * H], B = o.b ? [o.b[0] * W, o.b[1] * H] : A;
-    if (o.t === "pen"){ x.beginPath(); o.pts.forEach((q, i) => i ? x.lineTo(q[0] * W, q[1] * H) : x.moveTo(q[0] * W, q[1] * H)); x.stroke(); }
-    else if (o.t === "box"){ x.strokeRect(Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.abs(B[0] - A[0]), Math.abs(B[1] - A[1])); }
-    else if (o.t === "ring"){ x.beginPath(); x.ellipse((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, Math.abs(B[0] - A[0]) / 2 + 1, Math.abs(B[1] - A[1]) / 2 + 1, 0, 0, Math.PI * 2); x.stroke(); }
-    else if (o.t === "arrow"){ const an = Math.atan2(B[1] - A[1], B[0] - A[0]), hl = u * 5; x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke();
-      x.beginPath(); x.moveTo(B[0], B[1]); x.lineTo(B[0] - hl * Math.cos(an - 0.45), B[1] - hl * Math.sin(an - 0.45)); x.lineTo(B[0] - hl * Math.cos(an + 0.45), B[1] - hl * Math.sin(an + 0.45)); x.closePath(); x.fill(); }
-    else if (o.t === "text"){ const fs = u * 7; x.font = `700 ${fs}px -apple-system, system-ui, sans-serif`; x.textBaseline = "top"; x.lineWidth = fs / 6; x.strokeStyle = o.c === "#111111" ? "#fff" : "#000"; x.strokeText(o.s, A[0], A[1]); x.fillText(o.s, A[0], A[1]); }
-  }
-}
-function drawMark(){ const c = $("#mkC"), x = c.getContext("2d"); x.drawImage(MK.img, 0, 0, c.width, c.height); drawOps(x, c.width, c.height, MK.draft ? MK.ops.concat([MK.draft]) : MK.ops); }
-function mkPt(e){ const r = $("#mkC").getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; }
-async function saveMark(){
-  const p = MK.p; if (!p || !MK.ops.length){ closeMark(); return; }
-  busy("Saving the marked-up copy…");
-  try {
-    await queue(async () => {
-      const img = MK.img, k0 = Math.min(1, Math.sqrt(12e6 / (img.width * img.height))), W = Math.round(img.width * k0), H = Math.round(img.height * k0), c = document.createElement("canvas"); c.width = W; c.height = H;
-      const x = c.getContext("2d"); x.drawImage(img, 0, 0, W, H); drawOps(x, W, H, MK.ops);
-      const j = job(p.job) || await unsorted(), now = Date.now();
-      const P = {app: APP, v: 1, seq: SEQ + 1, at: now, tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || "", src: "markup", of: p.seq, ofImg: p.rec.img,
-        job: p.rec.job, stage: p.rec.stage, shot: p.rec.shot, note: p.note || p.rec.note, tech: {name: S.me.name, company: S.me.company, phone: S.me.phone, lic: S.me.lic}, gps: p.rec.gps};
-      const band = [{t: `Marked-up copy of proof ${proofNo(p.seq)} (the original is kept) · ${fmtT(now)}`, warn: true}].concat(S.me.name ? [{t: "By " + S.me.name, small: true}] : []);
-      const r = await renderStamped(c, band, Math.max(W, H), S.photo.q, Object.assign({}, S.stamp, {pos: "below", logo: null})); freeC(c);
-      const data = await r.blob.arrayBuffer(); P.lines = band.map(b => b.t); P.w = r.w; P.h = r.h; P.img = await sha(data); P.type = "image/jpeg"; P.size = data.byteLength; P.rh = await sha(canon(P));
-      const ph = {id: uid(), job: j.id, stage: p.stage, shot: p.shot, note: p.note, seq: P.seq, at: now, rec: P};
-      const e = await makeLog("photo", {seq: P.seq, img: P.img, rh: P.rh, job: j.id});
-      await dbMulti([["blobs", {id: ph.id, data, orig: null}], ["thumbs", {id: ph.id, t: r.thumb}], ["photos", ph], ["log", e], metaOp(e, P.seq)]);
-      SEQ = P.seq; LOGN = e.n; HEAD = e.h; THUMB.set(ph.id, r.thumb); PH.push(ph); MK.saved = ph;
-    });
-    busy(""); closeMark(); toast("Saved as a new proof. The original is unchanged."); if (MK.saved) go("photo-" + MK.saved.id);
-  } catch(e){ busy(""); toast("Couldn't save the copy: " + e.message, 5000); }
-}
-function closeMark(){ $("#mk").classList.remove("on"); document.body.style.overflow = ""; MK.img = null; MK.draft = null; freeC($("#mkC")); }
 $("#busy").addEventListener("click", e => { if (e.target.closest("#skipgps") && UI.skip) UI.skip(); });
-{ const c = $("#mkC");
-  c.addEventListener("pointerdown", async e => { e.preventDefault(); const a = mkPt(e);
-    if (MK.tool === "text"){ const s = await askText("Text on the photo", "What should it say?", "", "Like: cleanout here"); if (s){ MK.ops.push({t: "text", c: MK.color, a, s: s.slice(0, 60)}); drawMark(); } return; }
-    try { c.setPointerCapture(e.pointerId); } catch(err){ /* older browsers */ }
-    MK.draft = MK.tool === "pen" ? {t: "pen", c: MK.color, a, pts: [a]} : {t: MK.tool, c: MK.color, a, b: a}; drawMark(); });
-  c.addEventListener("pointermove", e => { if (!MK.draft) return; const b = mkPt(e); if (MK.draft.t === "pen") MK.draft.pts.push(b); else MK.draft.b = b; drawMark(); });
-  const up = () => { if (!MK.draft) return; const d = MK.draft; MK.draft = null; if (d.t === "pen" ? d.pts.length > 1 : Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) > 0.01) MK.ops.push(d); drawMark(); };
-  c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
-  window.addEventListener("resize", () => { if ($("#mk").classList.contains("on")) sizeMark(); });
-  $("#mk").addEventListener("click", e => { const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.mkt){ MK.tool = t.dataset.mkt; $$("[data-mkt]").forEach(b => b.setAttribute("aria-pressed", b === t)); }
-    else if (t.dataset.mkc){ MK.color = t.dataset.mkc; $$("[data-mkc]").forEach(b => b.setAttribute("aria-pressed", b === t)); }
-    else if (t.dataset.mk === "undo"){ MK.ops.pop(); drawMark(); }
-    else if (t.dataset.mk === "cancel") closeMark();
-    else if (t.dataset.mk === "save") saveMark(); }); }
 
 /* ---------------- one place for every tap ---------------- */
 const setPath = (path, v) => { const ks = path.split("."), last = ks.pop(); let o = S; for (const k of ks) o = o[k]; o[last] = v; };
@@ -1166,138 +864,83 @@ let prevT = 0;
 const keepOpen = () => { UI.open = {}; $$("details.set[data-sec]").forEach(d => { UI.open[d.dataset.sec] = d.open; }); };
 async function settingsChanged(rerender){ S = tidy(S); await saveS(); applyLook();
   if (rerender){ keepOpen(); const y = window.scrollY; viewSettings(); window.scrollTo(0, y); } else { clearTimeout(prevT); prevT = setTimeout(() => { stampPreview(); fnEx(); }, 150); } }
-let pickFor = "";
-function pickFile(kind, accept){ pickFor = kind; const i = $("#pick"); i.value = ""; i.accept = accept || ""; i.multiple = kind === "verify"; i.click(); }
+let pickFor = "", jobT = 0;
+function pickFile(kind, accept){ pickFor = kind; const i = $("#pick"); i.value = ""; i.accept = accept || ""; i.multiple = false; i.click(); }
+const noteNow = () => $("#nextNote") ? $("#nextNote").value : "";
 
 document.addEventListener("click", async e => {
-  const t = e.target.closest("button,[data-go]"); if (!t || t.closest("#mk") || t.closest("dialog")) return;
+  const t = e.target.closest("button,[data-go]"); if (!t || t.closest("dialog") || t.disabled) return;
   const d = t.dataset, j = job(rid);
+  if (stale && d.a && d.a !== "reload"){ toast("Proofin Cam is open somewhere else. Close it, then tap Reload.", 4000); return; }
   if (t.id === "back"){ if (history.length > 1 && location.hash) history.back(); else go(""); return; }
   if ("go" in d){ e.preventDefault(); go(d.go); return; }
-  if (d.filter){ UI.filter = d.filter; render(); return; }
-  if (d.stage){ UI.stage = d.stage; render(); return; }
   if (d.nav){ go("photo-" + d.nav); return; }
-  if (d.pick && UI.sel){ UI.sel.has(d.pick) ? UI.sel.delete(d.pick) : UI.sel.add(d.pick); render(); return; }
-  if (d.shot && j){ startShot({job: j.id, stage: UI.stage, shot: d.shot, note: $("#nextNote") ? $("#nextNote").value : ""}); return; }
   /* settings controls */
   if (d.set && d.val !== undefined){ const cur = getPath(d.set); setPath(d.set, typeof cur === "number" ? +d.val : d.val); await settingsChanged(true); return; }
   if (d.lmv){ const [i, s] = d.lmv.split("|").map(Number), L = S.stamp.lines, k = i + s; if (k >= 0 && k < L.length){ [L[i], L[k]] = [L[k], L[i]]; await settingsChanged(true); } return; }
   if (d.fmv){ const [i, s] = d.fmv.split("|").map(Number), L = S.fields, k = i + s; if (k >= 0 && k < L.length){ [L[i], L[k]] = [L[k], L[i]]; await settingsChanged(true); } return; }
-  if (d.fdel){ const f = S.fields[+d.fdel]; if (f && await ask("Remove this box?", `"${f.label}" goes away from every job form and the stamp. Photos already taken keep what was printed.`, "Remove", true)){ S.fields.splice(+d.fdel, 1); await settingsChanged(true); } return; }
-  if (d.smv || d.sdel || d.sadd){ const root = t.closest("[id]"), isJob = root.id === "jst", ti = isJob ? -1 : +root.id.slice(3), old = isJob ? j.stages : S.templates[ti].stages;
-    let st = readStages(root, old);
-    if (d.smv){ const [i, s] = d.smv.split("|").map(Number), k = i + s; if (k < 0 || k >= st.length) return; [st[i], st[k]] = [st[k], st[i]]; }
-    if (d.sdel){ const s = st[+d.sdel]; if (isJob && j && jobPhotos(j.id).some(p => p.stage === s.id) && !await ask("Remove this stage?", "Photos filed under it stay in the job under All.", "Remove", true)) return; st.splice(+d.sdel, 1); }
-    if (d.sadd) st.push({id: uid(), name: "New stage", shots: []});
-    root.outerHTML = stagesEditor(st, root.id);
-    return; }
-  if (d.tsave){ const i = +d.tsave, t0 = S.templates[i]; t0.name = ($(`[data-tname="${i}"]`).value.trim() || t0.name).slice(0, 60); t0.stages = readStages($("#tst" + i), t0.stages); await settingsChanged(true); toast("Job type saved."); return; }
-  if (d.tcopy){ const t0 = clone(S.templates[+d.tcopy]); t0.id = uid(); t0.name = (t0.name + " (copy)").slice(0, 60); t0.stages.forEach(s => { s.id = uid(); s.shots.forEach(x => { x.id = uid(); }); }); S.templates.push(t0); await settingsChanged(true); return; }
-  if (d.tdel){ if (S.templates.length < 2){ toast("Keep at least one job type."); return; } if (await ask("Remove this job type?", "Jobs already made from it keep their stages.", "Remove", true)){ S.templates.splice(+d.tdel, 1); await settingsChanged(true); } return; }
-  if (d.rper){ S.report.per = +d.rper; await saveS(); render(); return; }
-  if (d.tres){ const p = PH.find(x => x.id === d.tres); if (p){ await restorePhoto(p); toast("Restored."); render(); } return; }
-  if (d.tgone){ const p = PH.find(x => x.id === d.tgone); if (p && await ask("Delete for good?", `Proof ${proofNo(p.seq)} will be gone. The log keeps a line saying it was deleted.`, "Delete", true)){ await deleteForGood(p); render(); } return; }
+  if (d.fdel){ const f = S.fields[+d.fdel]; if (f && await ask("Remove this box?", `"${f.label}" goes away from every job and the stamp. Photos already taken keep what was printed.`, "Remove", true)){ S.fields.splice(+d.fdel, 1); await settingsChanged(true); } return; }
+  if (d.tres){ const p = PH.find(x => x.id === d.tres); if (p){ await restorePhoto(p); toast("Put back."); render(); } return; }
   const a = d.a; if (!a) return;
   if (a === "newjob"){
-    const r = await dlg("New job", `<label class="f"><span>Job name</span><input name="name" placeholder="Like: Lot 22, Oak Hollow" maxlength="80" autocomplete="off"></label>
-<label class="f"><span>Job type</span><select name="tpl">${S.templates.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>
-${S.fields.map(f => `<label class="f"><span>${esc(f.label)}</span><input name="f_${esc(f.id)}" maxlength="200" autocomplete="off"></label>`).join("")}`, [{t: "Cancel"}, {t: "Make job", pri: true}]);
-    if (r.b !== 1) return; const tp = S.templates.find(x => x.id === r.vals.tpl) || S.templates[0];
-    const nj = tidyJob({id: uid(), name: r.vals.name.trim() || "Job " + today(), tpl: tp.id, stages: clone(tp.stages).map(s => Object.assign(s, {id: uid(), shots: s.shots.map(x => ({id: uid(), t: x.t}))})),
-      vals: Object.fromEntries(S.fields.map(f => [f.id, (r.vals["f_" + f.id] || "").trim()]).filter(x => x[1]))});
-    JOBS.unshift(nj); await saveJobs(); UI.stage = nj.stages[0] ? nj.stages[0].id : "all"; go("job-" + nj.id); return; }
+    const r = await dlg("New job", `<label class="f"><span>Job name</span><input name="name" placeholder="Like: Smith remodel" maxlength="80" autocomplete="off"></label>
+${S.fields.map(f => `<label class="f"><span>${esc(f.label)} <span class="sub">(optional)</span></span><input name="f_${esc(f.id)}" maxlength="200" autocomplete="off"></label>`).join("")}`, [{t: "Cancel"}, {t: "Make job", pri: true}]);
+    if (r.b !== 1) return;
+    const nj = tidyJob({id: uid(), name: r.vals.name.trim() || "Job " + today(), vals: Object.fromEntries(S.fields.map(f => [f.id, (r.vals["f_" + f.id] || "").trim()]).filter(x => x[1]))});
+    JOBS.unshift(nj); await saveJobs(); go("job-" + nj.id); return; }
   if (a === "reload"){ location.reload(); return; }
-  if (a === "quick"){ const u = await unsorted(); startShot({job: u.id, stage: "", shot: ""}); return; }
-  if (a === "cam" && j){ startShot({job: j.id, stage: UI.stage === "all" ? "" : UI.stage, shot: "", note: $("#nextNote") ? $("#nextNote").value : ""}); return; }
-  if (a === "gal" && j){ startShot({job: j.id, stage: UI.stage === "all" ? "" : UI.stage, shot: "", note: $("#nextNote") ? $("#nextNote").value : ""}, true); return; }
-  if (a === "select"){ UI.sel = UI.sel ? null : new Set(); render(); return; }
-  if (a === "selall" && j){ const st = UI.stage, L = jobPhotos(j.id).filter(p => st === "all" || p.stage === st); UI.sel = UI.sel && UI.sel.size === L.length ? new Set() : new Set(L.map(p => p.id)); render(); return; }
-  const selList = () => UI.sel ? PH.filter(p => UI.sel.has(p.id)) : [];
-  if (a === "selshare"){ const L = selList(); if (!L.length) return toast("Tap photos to pick them first."); await sharePhotos(L); return; }
-  if (a === "selzip" && j){ const L = selList(); if (!L.length) return toast("Tap photos to pick them first."); try { const z = await jobZip(j, L); await readySend(z.blob, z.name, j.name); } catch(err){ toast("Couldn't make the zip: " + err.message, 5000); } return; }
-  if (a === "seltrash"){ const L = selList(); if (!L.length) return toast("Tap photos to pick them first."); if (await ask("Move to the trash?", `${L.length} photo${L.length > 1 ? "s" : ""}. You can restore them from Settings → Backup → Trash.`, "Trash", true)){ await trashPhotos(L); UI.sel = null; render(); } return; }
-  if (a === "selmove"){ const L = selList(); if (!L.length) return toast("Tap photos to pick them first."); await moveFlow(L); UI.sel = null; render(); return; }
-  if (a === "zip" && j){ const L = jobPhotos(j.id); if (!L.length) return toast("No photos in this job yet."); try { const z = await jobZip(j, L); await readySend(z.blob, z.name, j.name); } catch(err){ toast("Couldn't make the zip: " + err.message, 5000); } return; }
-  if (a === "pcode"){ if (!HEAD){ toast("Take a photo first."); return; }
-    const code = HEAD.slice(0, 20).toUpperCase().match(/.{4}/g).join("-"), msg = `${S.app.title || APP} proof code ${code} · ${live().length} photos · ${fmtT(Date.now())}`;
-    const r = await dlg("Today's proof code", `<p style="font:800 24px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;overflow-wrap:anywhere">${esc(code)}</p><p>Text or email this to the office or GC now. Later, anyone can check a zip against it with the shield button: it shows those photos already existed when this was sent. It doesn't prove when they were taken.</p>`, [{t: "Close"}, {t: "Copy message", pri: true}]);
-    if (r.b === 1){ try { await navigator.clipboard.writeText(msg); toast("Copied. Paste it in a text."); } catch(err){ await dlg("Copy this", `<textarea readonly>${esc(msg)}</textarea>`, [{t: "OK", pri: true}]); } }
-    return; }
-  if (a === "reopen" && j){ j.done = false; await saveJobs(); render(); return; }
-  if (a === "jsave" && j){ await saveEdit(j); toast("Saved."); go("job-" + j.id); return; }
-  if (a === "jdone" && j){ await saveEdit(j); j.done = !j.done; await saveJobs(); toast(j.done ? "Marked done." : "Reopened."); go(j.done ? "" : "job-" + j.id); return; }
-  if (a === "jtpl" && j){ await saveEdit(j); const n = await askText("Save as a job type", "Name", j.name + " type"); if (!n) return;
-    S.templates.push({id: uid(), name: n.slice(0, 60), stages: clone(j.stages).map(s => Object.assign(s, {id: uid(), shots: s.shots.map(x => ({id: uid(), t: x.t}))}))}); await saveS(); toast("Saved as a job type."); return; }
-  if (a === "jdel" && j){ const n = jobPhotos(j.id).length; if (!await ask("Delete this job?", n ? `Its ${n} photo${n > 1 ? "s go" : " goes"} to the trash, where you can still get ${n > 1 ? "them" : "it"} back.` : "It has no photos.", "Delete job", true)) return;
-    await trashPhotos(jobPhotos(j.id)); JOBS = JOBS.filter(x => x !== j); await saveJobs(); await queue(() => addLog("jobdel", {job: j.id, name: j.name})); toast("Job deleted."); go(""); return; }
+  if (a === "cam" && j){ startShot({job: j.id, note: noteNow()}); return; }
+  if (a === "gal" && j){ startShot({job: j.id, note: noteNow()}, true); return; }
+  if (a === "sendall" && j){ const L = jobPhotos(j.id); if (!L.length) return toast("No photos in this job yet."); await sharePhotos(L); return; }
+  if (a === "restamp" && j){ clearTimeout(jobT); await saveJobs(); const L = jobPhotos(j.id).filter(p => behind(p, j) && canRestamp(p)); let n = 0, bad = 0;
+    for (const p of L){ busy(`Updating photo ${n + bad + 1} of ${L.length}…`); try { await queue(() => restamp(p, j)); n++; } catch(err){ bad++; } }
+    busy(""); toast(bad ? `Updated ${n}. ${bad} couldn't be updated.` : `Updated ${n === 1 ? "1 photo" : n + " photos"}.`, 3500); render(); return; }
+  if (a === "jdel" && j){ const n = jobPhotos(j.id).length; if (!await ask("Delete this job?", n ? `Its ${n} photo${n > 1 ? "s go" : " goes"} to Recently deleted (Settings → Backup), so you can still get ${n > 1 ? "them" : "it"} back.` : "It has no photos.", "Delete job", true)) return;
+    busy("Deleting the job…"); try { await trashPhotos(jobPhotos(j.id)); JOBS = JOBS.filter(x => x !== j); await saveJobs(); await queue(() => addLog("jobdel", {job: j.id, name: j.name})); } finally { busy(""); } toast("Job deleted."); go(""); return; }
   const p = route === "photo" ? PH.find(x => x.id === rid) : null;
   if (a === "psend" && p){ await sharePhotos([p]); return; }
-  if (a === "pmark" && p){ openMark(p); return; }
-  if (a === "ptrash" && p){ if (await ask("Move to the trash?", "You can restore it from Settings → Backup → Trash.", "Trash", true)){ const jj = p.job; await trashPhotos([p]); go(job(jj) ? "job-" + jj : ""); } return; }
-  if (a === "pfile" && p){ await moveFlow([p]); render(); return; }
-  if (a === "rprint"){ try { window.print(); } catch(err){ toast("This browser can't print from here. Use Send file, then print that."); } return; }
-  if (a === "rsave" && j){ const n = jobPhotos(j.id).length;
-    if (n > 60 && !await ask("Big report", `${n} photos in one file can be too much for a phone to build. The zip has the same report with the photos beside it.`, "Build it anyway")) return;
-    busy("Building the report…"); try { const h = await reportHTML(j, jobPhotos(j.id), "file"); busy(""); await readySend(new Blob([h], {type: "text/html"}), `${clean(j.name) || "job"}_report_${today()}.html`, "Report: " + j.name); } catch(err){ busy(""); toast("Couldn't build the report: " + err.message, 5000); } return; }
+  if (a === "ptrash" && p){ if (await ask("Delete this photo?", "It goes to Recently deleted (Settings → Backup), so you can still get it back.", "Delete", true)){ const jj = p.job; await trashPhotos([p]); toast("Deleted."); go(job(jj) ? "job-" + jj : ""); } return; }
   if (a === "logo"){ pickFile("logo", "image/*"); return; }
   if (a === "nologo"){ S.stamp.logo = null; await settingsChanged(true); return; }
-  if (a === "fadd"){ const n = await askText("New job box", "What's it called?", "", "Like: Inspector, PO #, Unit"); if (!n) return; S.fields.push({id: uid(), label: n.slice(0, 40)}); await settingsChanged(true); return; }
-  if (a === "tadd"){ S.templates.push({id: uid(), name: "New job type", stages: [{id: uid(), name: "Stage 1", shots: []}]}); keepOpen(); UI.open.tpl = true; await settingsChanged(true); return; }
-  if (a === "setcopy"){ const code = setupCode(); try { await navigator.clipboard.writeText(code); toast("Setup code copied. Paste it in a text to your crew."); } catch(err){ const ta = $("#setin"); ta.value = code; ta.select(); toast("Copy the code from the box below."); } return; }
-  if (a === "setfile"){ await sendOut(new Blob([JSON.stringify(setupOut(), null, 1)], {type: "application/json"}), "field-proof-setup.json", "Field Proof setup"); return; }
-  if (a === "setapply"){ await applySetup($("#setin").value); return; }
-  if (a === "setpick"){ pickFile("setup", ".json,application/json,text/plain"); return; }
+  if (a === "fadd"){ const n = await askText("New job box", "What's it called?", "", "Like: Lot #, Permit #, PO #"); if (!n) return; S.fields.push({id: uid(), label: n.slice(0, 40)}); await settingsChanged(true); return; }
   if (a === "backup"){ await backup(); return; }
   if (a === "restore"){ pickFile("restore", ".zip,application/zip"); return; }
-  if (a === "checkall"){ await checkAll(); return; }
-  if (a === "vpick"){ pickFile("verify", ".zip,application/zip,image/*"); return; }
-  if (a === "tempty"){ const L = PH.filter(x => x.trash); if (await ask("Delete everything in the trash?", `${L.length} photo${L.length > 1 ? "s" : ""} will be gone for good. The log keeps a line for each.`, "Delete all", true)){ for (const x of L) await deleteForGood(x); render(); } return; }
-  if (a === "wipe"){ if (!await ask("Erase everything?", "Every job, photo, setting and log on this phone will be deleted. Make a backup first if you might want them.", "Erase all", true)) return;
+  if (a === "tempty"){ const L = PH.filter(x => x.trash); if (await ask("Delete all for good?", `${L.length} photo${L.length > 1 ? "s" : ""} will be gone and can't come back.`, "Delete all for good", true)){ for (const x of L) await deleteForGood(x); render(); } return; }
+  if (a === "wipe"){ if (!await ask("Erase everything?", "Every job, photo and setting on this phone will be deleted. Make a backup first if you might want them.", "Erase all", true)) return;
     if (!await ask("Are you sure?", "This can't be undone.", "Yes, erase", true)) return;
-    for (const s of ["photos", "blobs", "log", "kv"]) await db.clear(s); location.hash = ""; location.reload(); return; }
+    for (const s of ["photos", "blobs", "thumbs", "log", "kv"]) await db.clear(s); location.hash = ""; location.reload(); return; }
 });
-async function moveFlow(list){
-  const one = list.length === 1 ? list[0] : null, d = $("#dlg");
-  const pr = refile(list); await sleep(0); rfFill(one);
-  const onCh = e => { if (e.target.id === "rfj"){ $("#rfs").value = ""; if ($("#rfx")) $("#rfx").value = ""; rfFill(null); } else if (e.target.id === "rfs"){ if ($("#rfx")) $("#rfx").value = ""; rfFill(null); } };
-  d.addEventListener("change", onCh); const r = await pr; d.removeEventListener("change", onCh);
-  if (r.b !== 1) return;
-  for (const p of list) await queue(async () => { const before = [job(p.job) && job(p.job).name, p.stage, p.shot, p.note].join("|"); const nj = job(r.vals.job);
-    if (!nj) return; const st = nj.stages.find(s => s.id === r.vals.stage); p.job = nj.id; p.stage = st ? st.id : "";
-    if (one){ p.shot = st && st.shots.some(x => x.id === r.vals.shot) ? r.vals.shot : ""; p.note = (r.vals.note || "").trim().slice(0, 120); } else p.shot = "";
-    if ([nj.name, p.stage, p.shot, p.note].join("|") === before) return;
-    const sx = st && st.shots.find(x => x.id === p.shot);
-    await db.put("photos", p); await addLog("move", {seq: p.seq, img: p.rec.img, job: p.job, what: [nj.name, st ? st.name : "", sx ? sx.t : "", p.note ? "note: " + p.note : ""].filter(Boolean).join(" · ")}); });
-  toast(list.length > 1 ? "Moved." : "Re-filed.");
-}
 document.addEventListener("input", async e => {
   const t = e.target;
-  if (t.id === "q"){ UI.q = t.value; const c = $("#jcards"); if (c) c.innerHTML = jobCards(); return; }
+  if (t.id === "q"){ UI.q = t.value; const c = $("#jcards"); if (c) c.innerHTML = jobCards(); setTimeout(fillThumbs, 0); return; }
   if (t.id === "nextNote"){ UI.next[rid] = t.value; return; }
+  if (t.dataset.jf !== undefined){ const j = job(rid); if (!j) return; const k = t.dataset.jf, v = t.value.trim();
+    if (k === "name"){ if (v) j.name = v.slice(0, 80); setTitle(j.name); } else if (v) j.vals[k] = v.slice(0, 200); else delete j.vals[k];
+    j.t = Date.now(); clearTimeout(jobT); jobT = setTimeout(saveJobs, 300); const u = $("#upd"); if (u) u.innerHTML = updBar(j);
+    const sm = $(".jobinfo>summary .grow"); if (sm){ const a = firstVal(j); sm.innerHTML = `<b>${esc(j.name)}</b>${a ? `<br><span class="sub">${esc(a)}</span>` : ""}`; } return; }
   if (t.dataset.set && t.type !== "checkbox"){ const cur = getPath(t.dataset.set); setPath(t.dataset.set, typeof cur === "number" ? +t.value : t.value);
-    if (t.type === "range"){ const s = t.closest("label").querySelector("span"); if (s) s.textContent = `See-through on the photo: ${Math.round(+t.value * 100)}% solid`; }
+    if (t.type === "range"){ const s = t.closest("label").querySelector("span"); if (s) s.textContent = `How solid on the photo: ${Math.round(+t.value * 100)}%`; }
     await settingsChanged(false); return; }
-  if (t.dataset.fl !== undefined){ const f = S.fields[+t.dataset.fl]; if (f){ f.label = t.value.slice(0, 40) || "Field"; await settingsChanged(false); } return; }
+  if (t.dataset.fl !== undefined){ const f = S.fields[+t.dataset.fl]; if (f){ f.label = t.value.slice(0, 40) || "Box"; await settingsChanged(false); } return; }
 });
 document.addEventListener("change", async e => {
   const t = e.target;
   if (t.id === "cam" || t.id === "gal"){ const fs = [...t.files]; await onFiles(fs, t.id === "cam" ? "camera" : "gallery"); t.value = ""; return; }
   if (t.id === "pick"){ const fs = [...t.files], k = pickFor; pickFor = ""; t.value = ""; if (!fs.length) return;
-    if (k === "verify") return verifyFiles(fs);
     if (k === "restore") return restore(fs[0]);
-    if (k === "setup") return applySetup(await fs[0].text());
     if (k === "logo"){ try { const u = URL.createObjectURL(fs[0]), img = await loadImg(u); URL.revokeObjectURL(u); const kk = Math.min(1, 256 / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = Math.max(1, Math.round(img.width * kk)); c.height = Math.max(1, Math.round(img.height * kk)); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); S.stamp.logo = c.toDataURL("image/png"); freeC(c); await settingsChanged(true); }
       catch(err){ toast("That picture couldn't be used as a logo."); } }
     return; }
-  if (t.dataset.set && t.type === "checkbox"){ setPath(t.dataset.set, t.checked); await settingsChanged(t.dataset.set === "photo.gps"); return; }
+  if (t.dataset.set && t.type === "checkbox"){ setPath(t.dataset.set, t.checked); await settingsChanged(false); return; }
   if (t.dataset.line !== undefined){ S.stamp.lines[+t.dataset.line].on = t.checked ? 1 : 0; await settingsChanged(false); return; }
   if (t.dataset.fl !== undefined){ await settingsChanged(true); return; }
-  if (t.dataset.rs && t.type !== "checkbox"){ S.report[t.dataset.rs] = t.value.slice(0, 60); await saveS(); render(); return; }
-  if (t.dataset.rs && t.type === "checkbox"){ S.report[t.dataset.rs] = t.checked; await saveS(); render(); return; }
 });
-document.addEventListener("keydown", e => { if (route !== "photo" || e.target.closest("input,textarea,select") || $("#mk").classList.contains("on")) return;
-  const b = $(`[data-nav]:not([disabled])${e.key === "ArrowLeft" ? '[aria-label="Previous photo"]' : e.key === "ArrowRight" ? '[aria-label="Next photo"]' : "#none"}`); if (b) b.click(); });
+document.addEventListener("focusout", e => { const t = e.target; if (t.dataset && t.dataset.jf === "name" && !t.value.trim()){ const j = job(rid); if (j) t.value = j.name; } });
+for (const id of ["#cam", "#gal"]) $(id).addEventListener("cancel", () => { UI.pending = null; try { sessionStorage.removeItem("fp-pending"); } catch(e){ /* no breadcrumb */ } });
+document.addEventListener("keydown", e => { if (route !== "photo" || e.target.closest("input,textarea,select")) return;
+  const b = $(`[data-nav]:not([disabled])${e.key === "ArrowLeft" ? '[aria-label="Newer photo"]' : e.key === "ArrowRight" ? '[aria-label="Older photo"]' : "#none"}`); if (b) b.click(); });
+document.addEventListener("click", e => { const sm = e.target.closest && e.target.closest(".jobinfo>summary"); if (sm) UI.infoOpen = sm.parentElement.open ? "" : rid; }, true);
 document.addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.set[data-sec]")){ UI.open = UI.open || {}; UI.open[d.dataset.sec] = d.open; } }, true);
 
 /* ---------------- start ---------------- */
@@ -1310,15 +953,21 @@ async function loadAll(){
     LASTBK = +(await db.get("kv", "lastBackup")) || 0; const c = await db.get("kv", "clock"); CLK = c && +c.at ? {at: +c.at, tz: str(c.tz, 60)} : null;
     PH = (await db.all("photos")).map(tidyPhoto).filter(Boolean); THUMB.clear();
     for (const p of PH) if (p.seq > SEQ) SEQ = p.seq;
+    const lost = PH.filter(p => !p.trash && !job(p.job));   /* a photo whose job is gone: put it where it can be seen */
+    if (lost.length && !stale){ const u = await unsorted(); for (const p of lost){ p.job = u.id; await db.put("photos", p); } }
   } catch(e){ toast("Couldn't read saved data: " + e.message, 6000); }
 }
+/* only one copy of the app may write at a time: two tabs each saving their own list would wipe each other's jobs */
+const getLock = () => new Promise(ok => { try { if (!navigator.locks || !navigator.locks.request){ ok(true); return; }
+  navigator.locks.request("proofin-cam-writer", {ifAvailable: true}, l => { ok(!!l); return l ? new Promise(() => {}) : undefined; }).catch(() => ok(true)); } catch(e){ ok(true); } });
 (async () => {
+  if (!(await getLock())){ stale = true; render(); return; }
   if (window.indexedDB){ DBNAME = await pickDB(); idb = await openDB(DBNAME); }
   memOnly = !idb; if (idb) lsSet("fp-db", DBNAME);
   await loadAll();
   let lost = null; try { lost = JSON.parse(sessionStorage.getItem("fp-pending") || "null"); sessionStorage.removeItem("fp-pending"); } catch(e){ lost = null; }
   render();
-  if (lost && Date.now() - lost.t < 5 * 60e3 && SEQ === lost.n) dlg("Your last photo didn't come through", "<p>The phone closed Field Proof while the camera was open (usually when it's low on memory). Please take that photo again.</p>", [{t: "OK", pri: true}]);
+  if (lost && Date.now() - lost.t < 5 * 60e3 && SEQ === lost.n) dlg("Your last photo didn't come through", "<p>The phone closed Proofin Cam while the camera was open (usually when it's low on memory). Please take that photo again.</p>", [{t: "OK", pri: true}]);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 }
